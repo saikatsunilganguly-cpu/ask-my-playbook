@@ -4,6 +4,7 @@ the retriever returns the obviously-correct chunk for simple queries."""
 import json
 import tempfile
 import unittest
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -123,3 +124,47 @@ class TestRetriever(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestSklearnVersionMismatchWarning(unittest.TestCase):
+    """A fitted TfidfVectorizer pickled under one sklearn version and loaded
+    under another doesn't reliably raise — it can silently return garbage.
+    This checks the retriever notices the recorded version doesn't match
+    what's installed and warns loudly, rather than staying silent."""
+
+    def setUp(self):
+        self.tmpdir = tempfile.TemporaryDirectory()
+        self.index_dir = Path(self.tmpdir.name)
+        chunk_list = list(DOCS.values())
+        texts = [c["text"] for c in chunk_list]
+        vectors = fit_and_embed(texts, self.index_dir, backend="tfidf")
+        np.save(self.index_dir / "vectors.npy", vectors)
+        with (self.index_dir / "metadata.jsonl").open("w") as f:
+            for c in chunk_list:
+                f.write(json.dumps(c) + "\n")
+
+    def tearDown(self):
+        self.tmpdir.cleanup()
+
+    def test_warns_on_version_mismatch(self):
+        (self.index_dir / "manifest.json").write_text(
+            json.dumps({"embedding_backend": "tfidf", "sklearn_version": "0.0.0-not-installed"})
+        )
+        with self.assertWarns(RuntimeWarning):
+            Retriever(self.index_dir)
+
+    def test_no_warning_when_version_matches(self):
+        import sklearn
+
+        (self.index_dir / "manifest.json").write_text(
+            json.dumps({"embedding_backend": "tfidf", "sklearn_version": sklearn.__version__})
+        )
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            Retriever(self.index_dir)  # must not raise/warn
+
+    def test_no_warning_when_manifest_has_no_recorded_version(self):
+        (self.index_dir / "manifest.json").write_text(json.dumps({"embedding_backend": "tfidf"}))
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            Retriever(self.index_dir)  # old index without the field: nothing to compare, no warning

@@ -93,6 +93,18 @@ python scripts/build_index.py
 3. In the Space's **Settings → Variables and secrets**, add `NEBIUS_API_KEY` as a **secret** (never commit it — `.env` is gitignored here for exactly that reason).
 4. The Space builds `app.py` with `requirements.txt` automatically. Retrieval works immediately from the committed `/index`; generation comes alive as soon as the secret is set.
 
+## Troubleshooting
+
+**Every question returns the same chunks with ~0.00 scores**, often alongside a `scikit-learn version X, using version Y` warning: the committed `/index` was built with a different scikit-learn version than you have installed, and the pickled vectorizer silently returns near-zero vectors across that mismatch instead of erroring. Fix:
+
+```bash
+python scripts/build_index.py
+```
+
+This rebuilds the index with whichever scikit-learn you actually have. The retriever also checks this itself now and raises a clear `RuntimeWarning` naming the fix, rather than leaving you to notice from the scores alone.
+
+**`openai.AuthenticationError: 401 Unable authenticate`**: either `NEBIUS_API_KEY` is wrong/unset, or (if you're reusing a key tied to a former employer's org) that org's access to Token Factory may have been revoked after offboarding. Check that you can still sign in at tokenfactory.nebius.com and that the key shows as active there; if not, create a new key under your own personal account.
+
 ## What this is *not*
 
 It's not a general Agile chatbot — ask it something the playbook doesn't cover (say, a question about a specific ticketing tool) and it should tell you that plainly rather than invent an answer. That refusal is the point: a RAG demo is only convincing if it's honest about the edges of its own knowledge.
