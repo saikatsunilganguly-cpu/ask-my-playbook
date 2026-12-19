@@ -60,7 +60,7 @@ class TestAnswerQuestion(unittest.TestCase):
         self.assertEqual(result, "Grounded answer.")
         self.assertEqual(
             MockOpenAI.call_args.kwargs["base_url"],
-            "https://api.tokenfactory.nebius.com/v1/",
+            "https://api.tokenfactory.eu-south1.nebius.com/v1/",
         )
         messages = MockOpenAI.return_value.chat.completions.create.call_args.kwargs["messages"]
         self.assertEqual(messages[0]["role"], "system")
