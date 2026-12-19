@@ -1,0 +1,59 @@
+# Scrum Master Playbook
+
+> How I build teams that deliver: people first, then process, then outcomes for stakeholders.
+
+**Saikat Ganguly** · PMP · PMI-ACP · CSP-SM · SAFe RTE · Agile delivery across banking, retirement & wealth, and eCommerce.
+
+---
+
+## My operating philosophy
+
+Scrum gives us **3-5-3**: 3 accountabilities, 5 events, 3 artifacts. It's a good structure. But structure alone doesn't build a team. Teams that stay high-performing do it through trust.
+
+So I pair it with my own counterweight: **5-3-5**.
+
+| Scrum's 3-5-3 | My 5-3-5 |
+|---|---|
+| The structure of the work | The relationships that make the work happen |
+| Accountabilities, events, artifacts | Person, work, help |
+| What the Scrum Guide asks for | What the people doing the work need |
+
+Read the full framework: **[The 5-3-5 Relationship Framework](frameworks/5-3-5-relationship-framework.md)**
+
+## The playbook
+
+| # | Practice | What you'll find |
+|---|---|---|
+| 1 | [Building Trust](practices/01-building-trust.md) | First 30 days with a new team; trust behaviours |
+| 2 | [Psychological Safety](practices/02-psychological-safety.md) | How to read it, build it, measure it |
+| 3 | [Team Coaching](practices/03-team-coaching.md) | Coaching stances, team maturity, growth plans |
+| 4 | [Facilitation Techniques](practices/04-facilitation-techniques.md) | 12 techniques I actually use, when and why |
+| 5 | [Sprint Planning](practices/05-sprint-planning.md) | Goal-first planning that teams commit to |
+| 6 | [Retrospectives](practices/06-retrospectives.md) | Retros that change something |
+| 7 | [Conflict Resolution](practices/07-conflict-resolution.md) | Diagnose, facilitate, follow up |
+| 8 | [Stakeholder Management](practices/08-stakeholder-management.md) | Mapping, cadence, bad news, regulated environments |
+
+## Templates
+
+| Template | Use |
+|---|---|
+| [5-3-5 one-to-one guide](templates/5-3-5-one-to-one.md) | Every 1:1 |
+| [Team working agreement](templates/team-working-agreement.md) | New team, or a refresh |
+| [Sprint Planning agenda](templates/sprint-planning-agenda.md) | Every sprint |
+| [Stakeholder map & comms plan](templates/stakeholder-map.md) | New initiative |
+| [Team coaching plan](templates/team-coaching-plan.md) | Quarterly |
+| [Difficult conversation prep](templates/difficult-conversation-prep.md) | Before any hard conversation |
+| [First 90 days plan](templates/first-90-days.md) | Joining a new team or organisation |
+
+## How this connects
+
+```mermaid
+flowchart LR
+    A[5-3-5: People] --> B[Trust + psychological safety]
+    B --> C[Honest retros + real conflict resolution]
+    C --> D[Better flow: Agile-Metrics-Lab]
+    D --> E[Predictable delivery for stakeholders]
+    E --> A
+```
+
+Related: [AI-for-Scrum-Masters](https://github.com/saikatsunilganguly-cpu/AI-for-Scrum-Masters) · [Agile-Metrics-Lab](https://github.com/saikatsunilganguly-cpu/Agile-Metrics-Lab) · [Agile-Retrospective-Toolkit](https://github.com/saikatsunilganguly-cpu/Agile-Retrospective-Toolkit)

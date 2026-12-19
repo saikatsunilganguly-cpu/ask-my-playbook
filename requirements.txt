@@ -1,0 +1,14 @@
+# Core
+numpy>=1.26
+scikit-learn>=1.4
+
+# Generation (Nebius Token Factory is OpenAI-API-compatible)
+openai>=1.40
+
+# UI
+streamlit>=1.35
+
+# Optional: only needed if you switch EMBEDDING_BACKEND=minilm in
+# scripts/build_index.py (see README). Not required for the default
+# tfidf backend the prebuilt /index was shipped with.
+# sentence-transformers>=3.0
