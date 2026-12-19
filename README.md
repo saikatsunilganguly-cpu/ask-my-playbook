@@ -1,5 +1,7 @@
 # 📘 Ask My Playbook
 
+`retrieval: TF-IDF + SVD (zero-dependency default) → optional MiniLM upgrade` · `generation: Nebius Token Factory, grounded + cited`
+
 A retrieval-augmented chatbot over my own [Scrum-Master-Playbook](https://github.com/saikatsunilganguly-cpu/Scrum-Master-Playbook) — ask it a Scrum Master / Agile delivery question and it answers **only from what I've actually written**, citing the exact section, rather than blending in generic Agile advice from the internet.
 
 It's a small, honest demonstration of two things at once: the delivery/people-first practice captured in the playbook, and the RAG engineering used to make that practice queryable.
@@ -29,7 +31,7 @@ question
      answer + citations
 ```
 
-**Retrieval is deliberately free and local.** It's the part of a RAG app that runs on every keystroke and every rebuild, so it uses a small scikit-learn TF-IDF + SVD model (`rag/embeddings.py`) rather than a paid embeddings API — no model download, no rate limit, fully reproducible from a clean clone. An optional `EMBEDDING_BACKEND=minilm` switch upgrades retrieval to real sentence embeddings ([sentence-transformers](https://www.sbert.net/)) for anyone who wants to rebuild the index with a one-time model download.
+**Retrieval is deliberately free and local — that's a design choice, not a shortcut.** It's the part of a RAG app that runs on every keystroke and every rebuild, so `rag/embeddings.py` defaults to a scikit-learn TF-IDF + SVD model instead of a paid embeddings API: zero dependencies beyond PyPI, zero model download, zero rate limit, fully reproducible the moment someone clones the repo. Set `EMBEDDING_BACKEND=minilm` and rerun `scripts/build_index.py` to upgrade retrieval to real sentence embeddings ([sentence-transformers](https://www.sbert.net/)) — the interface is already pluggable for it, it's a one-line swap.
 
 **Generation is the one step that costs anything**, and it's where the model has to actually reason over text rather than just match keywords — so that's where a hosted model on [Nebius Token Factory](https://tokenfactory.nebius.com) earns its keep. The system prompt (`rag/prompts.py`) is strict: answer only from the retrieved excerpts, cite the section, refuse to fill gaps from general training.
 
