@@ -4,6 +4,12 @@ Factory credits (retrieval, above, is free and local).
 Needs NEBIUS_API_KEY set in the environment. Get one at
 https://tokenfactory.nebius.com — Token Factory's API is OpenAI-compatible,
 so this is just the `openai` SDK pointed at a different base_url.
+
+Note on base_url: Token Factory accounts can be provisioned in a specific
+region (e.g. eu-south1), in which case the generic api.tokenfactory.nebius.com
+host 404s and you need that region's host instead — check the sample code on
+your account's API keys page if requests fail. Both the URL and the model are
+overridable via env vars so this never needs a code change per account.
 """
 
 from __future__ import annotations
@@ -13,8 +19,10 @@ import os
 from .prompts import SYSTEM_PROMPT, build_user_prompt
 from .retriever import RetrievedChunk
 
-NEBIUS_BASE_URL = "https://api.tokenfactory.nebius.com/v1/"
-DEFAULT_MODEL = os.environ.get("NEBIUS_MODEL", "meta-llama/Meta-Llama-3.1-70B-Instruct")
+NEBIUS_BASE_URL = os.environ.get(
+    "NEBIUS_BASE_URL", "https://api.tokenfactory.eu-south1.nebius.com/v1/"
+)
+DEFAULT_MODEL = os.environ.get("NEBIUS_MODEL", "meta-llama/Meta-Llama-3.1-8B-Instruct")
 
 
 class NebiusNotConfigured(RuntimeError):
