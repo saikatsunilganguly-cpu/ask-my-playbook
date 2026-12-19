@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import warnings
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -45,6 +46,35 @@ class Retriever:
         self.backend: str = self.manifest.get("embedding_backend", "tfidf")
         if len(self.metadata) != self.vectors.shape[0]:
             raise ValueError("Index vectors and metadata are out of sync — rebuild the index.")
+        self._check_sklearn_version()
+
+    def _check_sklearn_version(self) -> None:
+        """Warn loudly (not just scikit-learn's own buried warning) when the
+        installed sklearn differs from the one that built this index. A
+        version mismatch here doesn't reliably raise an error — it can
+        silently unpickle into a broken transformer that returns the same
+        near-zero score for every query, which looks like "it ran fine" but
+        isn't. Rebuilding with scripts/build_index.py fixes it in one step.
+        """
+        if self.backend != "tfidf":
+            return
+        built_with = self.manifest.get("sklearn_version")
+        if not built_with:
+            return
+        import sklearn
+
+        if sklearn.__version__ != built_with:
+            warnings.warn(
+                f"\n\nThis index was built with scikit-learn {built_with}, but "
+                f"{sklearn.__version__} is installed. The pickled TF-IDF "
+                "vectorizer can silently produce meaningless (near-identical, "
+                "near-zero) similarity scores across a version mismatch rather "
+                "than raising an error. If every query returns the same handful "
+                "of chunks with ~0.00 scores, this is why — fix it with:\n\n"
+                "    python scripts/build_index.py\n",
+                RuntimeWarning,
+                stacklevel=2,
+            )
 
     def search(self, query: str, top_k: int = 5) -> list[RetrievedChunk]:
         q = embed_query(query, self.index_dir, backend=self.backend)

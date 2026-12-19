@@ -2,5 +2,6 @@
   "embedding_backend": "tfidf",
   "num_chunks": 63,
   "dims": 62,
-  "source": "data/playbook-src"
+  "source": "data/playbook-src",
+  "sklearn_version": "1.9.1"
 }

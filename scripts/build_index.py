@@ -52,6 +52,17 @@ def main() -> None:
         "dims": int(vectors.shape[1]),
         "source": str(PLAYBOOK_SRC.relative_to(ROOT)),
     }
+    if backend == "tfidf":
+        import sklearn
+
+        # The tfidf backend pickles a fitted scikit-learn Pipeline
+        # (index/tfidf_vectorizer.pkl). Unpickling that file with a
+        # different scikit-learn version than built it doesn't always
+        # error — it can silently return wrong/zero vectors instead, which
+        # is worse. Recording the build-time version lets the retriever
+        # detect a mismatch and tell you to rebuild, rather than you
+        # noticing only because every search returns the same nonsense.
+        manifest["sklearn_version"] = sklearn.__version__
     (INDEX_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
     print(f"Wrote {vectors.shape[0]} vectors (dim={vectors.shape[1]}) to {INDEX_DIR}/")
