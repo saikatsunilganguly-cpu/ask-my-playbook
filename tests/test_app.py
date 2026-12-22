@@ -49,9 +49,8 @@ class TestArchitectureInvariants(unittest.TestCase):
         self.assertEqual(DEFAULT_MODEL, "zai-org/GLM-5.4")
 
     def test_prompt_keeps_the_grounding_contract(self):
-        for needed in ("ONLY", "The playbook doesn't cover that.", "You are not Sai", "Sources:"):
+        for needed in ("ONLY", "The playbook doesn't cover that.", "first person", "say you are not", "Sources:"):
             self.assertIn(needed, SYSTEM_PROMPT)
-        self.assertNotIn("as if you ARE", SYSTEM_PROMPT)
 
 
 class TestApp(unittest.TestCase):
