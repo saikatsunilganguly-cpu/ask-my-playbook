@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .embeddings import embed_query
+from .embeddings import chunk_embedding_text, embed_query, refit_tfidf_in_memory
 
 DEFAULT_INDEX_DIR = Path(__file__).resolve().parent.parent / "index"
 
@@ -64,13 +64,19 @@ class Retriever:
         import sklearn
 
         if sklearn.__version__ != built_with:
+            # Self-heal: refit in memory (milliseconds for ~60 chunks) so the
+            # query transform and the vectors always come from the same
+            # scikit-learn, instead of trusting a stale pickle.
+            self.vectors = refit_tfidf_in_memory(
+                [chunk_embedding_text(m) for m in self.metadata], self.index_dir
+            )
             warnings.warn(
                 f"\n\nThis index was built with scikit-learn {built_with}, but "
                 f"{sklearn.__version__} is installed. The pickled TF-IDF "
                 "vectorizer can silently produce meaningless (near-identical, "
                 "near-zero) similarity scores across a version mismatch rather "
-                "than raising an error. If every query returns the same handful "
-                "of chunks with ~0.00 scores, this is why — fix it with:\n\n"
+                "than raising an error. The index was refit in memory to stay "
+                "correct; make that permanent with:\n\n"
                 "    python scripts/build_index.py\n",
                 RuntimeWarning,
                 stacklevel=2,

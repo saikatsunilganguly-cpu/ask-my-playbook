@@ -14,7 +14,10 @@ overridable via env vars so this never needs a code change per account.
 
 from __future__ import annotations
 
+import logging
 import os
+from dataclasses import dataclass
+from urllib.parse import urlparse
 
 from .prompts import SYSTEM_PROMPT, build_user_prompt
 from .retriever import RetrievedChunk
@@ -25,8 +28,22 @@ NEBIUS_BASE_URL = os.environ.get(
 DEFAULT_MODEL = os.environ.get("NEBIUS_MODEL", "zai-org/GLM-5.4")
 
 
+log = logging.getLogger("ask_my_playbook")
+
+
 class NebiusNotConfigured(RuntimeError):
     pass
+
+
+@dataclass
+class Answer:
+    """The answer plus runtime evidence of where it came from. `model` is the
+    name the API itself reported in its response, not the one we asked for."""
+
+    text: str
+    model: str
+    requested_model: str
+    host: str
 
 
 def _client():
@@ -45,10 +62,22 @@ def _client():
 def answer_question(
     question: str,
     chunks: list[RetrievedChunk],
-    model: str = DEFAULT_MODEL,
+    model: str | None = None,
     temperature: float = 0.2,
 ) -> str:
     """Call Nebius Token Factory, grounded strictly in `chunks`."""
+    return answer_with_meta(question, chunks, model, temperature).text
+
+
+def answer_with_meta(
+    question: str,
+    chunks: list[RetrievedChunk],
+    model: str | None = None,
+    temperature: float = 0.2,
+) -> Answer:
+    """Same call as answer_question, but also returns which model and host
+    actually served it (taken from the API response) and logs that."""
+    model = model or DEFAULT_MODEL
     client = _client()
     excerpts = [
         {
@@ -67,4 +96,13 @@ def answer_question(
             {"role": "user", "content": build_user_prompt(question, excerpts)},
         ],
     )
-    return response.choices[0].message.content
+    served = getattr(response, "model", None)
+    served = served if isinstance(served, str) and served else "(not reported by API)"
+    host = urlparse(NEBIUS_BASE_URL).netloc
+    log.info("REPLY requested_model=%s served_model=%s host=%s", model, served, host)
+    return Answer(
+        text=response.choices[0].message.content,
+        model=served,
+        requested_model=model,
+        host=host,
+    )
