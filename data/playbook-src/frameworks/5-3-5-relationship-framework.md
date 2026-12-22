@@ -4,6 +4,8 @@
 
 ## In one sentence
 
+The 5-3-5 approach, in short:
+
 **5-3-5 is the most I talk in a one-to-one: 5 minutes on the person, 3 on the work, 5 on how I can help. Everything else is them talking and me listening.**
 
 ```mermaid
