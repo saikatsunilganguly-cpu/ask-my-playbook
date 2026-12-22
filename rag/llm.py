@@ -22,7 +22,7 @@ from .retriever import RetrievedChunk
 NEBIUS_BASE_URL = os.environ.get(
     "NEBIUS_BASE_URL", "https://api.tokenfactory.eu-south1.nebius.com/v1/"
 )
-DEFAULT_MODEL = os.environ.get("NEBIUS_MODEL", "meta-llama/Meta-Llama-3.1-8B-Instruct")
+DEFAULT_MODEL = os.environ.get("NEBIUS_MODEL", "zai-org/GLM-5.4")
 
 
 class NebiusNotConfigured(RuntimeError):
