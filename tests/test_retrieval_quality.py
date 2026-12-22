@@ -21,6 +21,9 @@ CASES = [
     ("Is 5-3-5 the length of the meeting?", ["The distinction that matters"]),
     ("How much of your job is listening versus talking?", ["The distinction that matters", "How I listen"]),
     ("What is the 5-3-5 framework?", ["In one sentence"]),
+    ("How do you run a sprint review?", ["Sprint Reviews > Start with the why"]),
+    ("How do you handle a sprint where work wasn't finished?", ["Sprint Reviews > Be transparent"]),
+    ("How do you get useful feedback from stakeholders in a review?", ["Sprint Reviews > Close the feedback loop"]),
     # Known limitation: "Conflict Resolution > My process" is NOT retrieved for this
     # phrasing (its text shares few words with the question), so we only require
     # that the topic's sections are found.

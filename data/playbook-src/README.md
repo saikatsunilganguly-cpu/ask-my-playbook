@@ -32,6 +32,7 @@ Read the full framework: **[The 5-3-5 Relationship Framework](frameworks/5-3-5-r
 | 6 | [Retrospectives](practices/06-retrospectives.md) | Retros that change something |
 | 7 | [Conflict Resolution](practices/07-conflict-resolution.md) | Diagnose, facilitate, follow up |
 | 8 | [Stakeholder Management](practices/08-stakeholder-management.md) | Mapping, cadence, bad news, regulated environments |
+| 9 | [Sprint Reviews](practices/09-sprint-review.md) | Why before tickets, team-owned demos, honest outcomes, closing the feedback loop |
 
 ## Templates
 
