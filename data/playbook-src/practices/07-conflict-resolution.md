@@ -14,6 +14,8 @@ Healthy teams have conflict. It's *unresolved* and *personal* conflict that dama
 
 ## My process
 
+How I handle conflict between two team members: I notice it early, have a private conversation with each person, and agree on a facilitated conversation. Each shares their view uninterrupted, we find shared interests and agree one next step, and I check in at 1 and 4 weeks.
+
 ```mermaid
 flowchart LR
     A[Notice early<br/>5-3-5 surfaces it] --> B[Private conversation<br/>with each person]

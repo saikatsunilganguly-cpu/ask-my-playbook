@@ -17,6 +17,8 @@ The 12 I use most, and what each is for.
 | **5 Whys** | Root cause | Ask why until the cause is within the team's control |
 | **Working agreement check** | Resetting behaviour | Revisit the agreement when friction rises |
 
+**How I use Fist of Five:** to check commitment. Everyone shows 0 to 5 fingers, and anything at 2 or below gets discussed.
+
 ## Facilitation principles
 
 1. **Design the outcome first.** What decision or output should exist at the end?

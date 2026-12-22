@@ -134,9 +134,9 @@ The demo runs on [Streamlit Community Cloud](https://streamlit.io/cloud), deploy
 ## Limitations (honest edges)
 
 - **Not a general Agile chatbot.** It only knows what is in the playbook. For something the playbook doesn't cover it should say so, and that refusal is the point.
-- **It sees six sections, not the whole playbook.** "Not covered" is judged from those, so different wording can change the result. "How do you use Fist of Five?" misses the facilitation table that the suggested phrasing finds.
+- **It sees six sections, not the whole playbook.** "Not covered" is judged from those, so different wording can change the result.
 - **No token streaming.** Citation and refusal checks need the whole answer, so the app shows what it found while the model writes.
-- **Retrieval is lexical.** Character n-gram TF-IDF matches words, not meaning. It recovers the sections a question needs well on the checks in `tests/test_retrieval_quality.py`, but it can miss: for "How do you handle conflict between two team members?" the *Conflict Resolution > My process* section is not retrieved. `EMBEDDING_BACKEND=minilm` is the planned upgrade.
+- **Retrieval is lexical.** Character n-gram TF-IDF matches words, not meaning. A question that shares few words with the playbook can miss: "Two teammates keep clashing" does not reach the conflict sections. `EMBEDDING_BACKEND=minilm` is the planned upgrade.
 - **Tiny evaluation.** Retrieval quality was measured on a small hand-written question set, not a benchmark. Treat the numbers as a regression guard, not a claim.
 - **Generation is a hosted LLM.** The prompt forbids outside knowledge, but a model can still paraphrase loosely; the cited sections are there so you can check.
 - **Free hosting sleeps** when idle, so the first request after a quiet period is slow.

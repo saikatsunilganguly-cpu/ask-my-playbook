@@ -30,10 +30,9 @@ CASES = [
     ("How do you run a sprint review?", ["Sprint Reviews > Start with the why"]),
     ("How do you handle a sprint where work wasn't finished?", ["Sprint Reviews > Be transparent"]),
     ("How do you get useful feedback from stakeholders in a review?", ["Sprint Reviews > Close the feedback loop"]),
-    # Known limitation: "Conflict Resolution > My process" is NOT retrieved for this
-    # phrasing (its text shares few words with the question), so we only require
-    # that the topic's sections are found.
-    ("How do you handle conflict between two team members?", ["Conflict Resolution >"]),
+    ("How do you handle conflict between two team members?", ["Conflict Resolution > My process"]),
+    ("How do you use Fist of Five?", ["Facilitation principles"]),
+    ("What is the 5-3-5 approach?", ["In one sentence"]),
 ]
 
 
