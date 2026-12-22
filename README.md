@@ -1,6 +1,18 @@
 # 📘 Ask My Playbook
 
-`retrieval: TF-IDF + SVD (zero-dependency default) → optional MiniLM upgrade` · `generation: Nebius Token Factory, grounded + cited`
+> **Interview my Scrum Master playbook, live: [ask-my-playbook.streamlit.app](https://ask-my-playbook.streamlit.app)**
+> Ask a real delivery question and get an answer grounded in my own written practices, with the exact section cited. If the playbook doesn't cover it, it says so instead of guessing.
+
+**Try asking:**
+- *How do you run a retrospective when the team uses AI tools?*
+- *What do you do when a stakeholder escalates over your head?*
+- *How do you coach a team that treats Scrum events as a checklist?*
+
+**Why it matters for hiring managers:** it shows how I run delivery (practices, templates, frameworks) and that I can ship a working AI-assisted tool, with retrieval you can inspect and answers you can verify against the source.
+
+**Stack:** Python · Streamlit · TF-IDF + SVD retrieval over 63 playbook sections · Nebius Token Factory (`zai-org/GLM-5.4`) for grounded, cited answers.
+
+`retrieval: TF-IDF + SVD (zero-dependency default) → optional MiniLM upgrade` · `generation: Nebius Token Factory (GLM-5.4), grounded + cited`
 
 A retrieval-augmented chatbot over my own [Scrum-Master-Playbook](https://github.com/saikatsunilganguly-cpu/Scrum-Master-Playbook) — ask it a Scrum Master / Agile delivery question and it answers **only from what I've actually written**, citing the exact section, rather than blending in generic Agile advice from the internet.
 
