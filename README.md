@@ -54,7 +54,7 @@ question
 
 - **Topic paths** (retrospectives, conflict, facilitation, working agreements, 5-3-5, delivery) and follow-up suggestions. Each one is only a question sent through the pipeline above, and a test checks that it retrieves the section it is meant to.
 - **Sources you can read in place.** Sections the answer cites expand on the page; the rest of the six are listed separately.
-- **Third-person voice.** The assistant is an AI reading Sai's notes and does not speak as Sai.
+- **First-person voice, written by AI.** Answers use the playbook's own "I"; the page says they are AI-written, and the assistant will say it is not Sai if asked.
 - **A gentle reveal, not fake streaming.** The complete answer arrives, then appears paragraph by paragraph over about a second. The Animations toggle or your system's reduced-motion setting turns it off.
 
 ## Project layout

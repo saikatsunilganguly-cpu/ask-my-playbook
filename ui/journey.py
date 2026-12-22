@@ -82,7 +82,7 @@ PATHS: tuple[Path, ...] = (
     Path(
         "535",
         "🎧 5-3-5",
-        "A cap on how much Sai talks in a one-to-one.",
+        "My cap on how much I talk in a one-to-one.",
         ("frameworks/5-3-5", "templates/5-3-5"),
         (
             Prompt("What is 5-3-5 in one sentence?", "In one sentence"),
