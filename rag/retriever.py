@@ -12,6 +12,7 @@ import numpy as np
 
 from .embeddings import chunk_embedding_text, embed_query, refit_tfidf_in_memory
 
+DEFAULT_TOP_K = 6  # sections sent to the model; 5 dropped needed sections once the playbook grew
 DEFAULT_INDEX_DIR = Path(__file__).resolve().parent.parent / "index"
 
 
@@ -82,7 +83,7 @@ class Retriever:
                 stacklevel=2,
             )
 
-    def search(self, query: str, top_k: int = 5) -> list[RetrievedChunk]:
+    def search(self, query: str, top_k: int = DEFAULT_TOP_K) -> list[RetrievedChunk]:
         q = embed_query(query, self.index_dir, backend=self.backend)
         scores = self.vectors @ q  # cosine similarity: both sides are unit-normalized
         top_idx = np.argsort(-scores)[:top_k]

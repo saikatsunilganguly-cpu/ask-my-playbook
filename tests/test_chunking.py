@@ -82,5 +82,22 @@ class TestChunkMarkdownFile(unittest.TestCase):
         self.assertEqual([c.source_path for c in chunks], ["a_doc.md", "b_doc.md"])
 
 
+class TestTailSectionMerging(unittest.TestCase):
+    def test_repeated_closing_sections_merge_into_one_chunk(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            f = root / "guide.md"
+            f.write_text(
+                "# Guide\n\n## Main\n\nReal content.\n\n## What I watch out for\n\nBlame.\n\n"
+                "## How I know it's working\n\nHonesty.\n\n## Foundation\n\nScrum Guide.\n",
+                encoding="utf-8",
+            )
+            chunks = chunk_markdown_file(f, root)
+        self.assertEqual([c.section_heading for c in chunks],
+                         ["Main", "Watch-outs, success signs and foundation"])
+        self.assertIn("Blame.", chunks[1].text)
+        self.assertIn("Scrum Guide.", chunks[1].text)
+
+
 if __name__ == "__main__":
     unittest.main()

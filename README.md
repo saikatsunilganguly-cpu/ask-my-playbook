@@ -35,7 +35,7 @@ question
 │ 1. Retrieval         │     character n-gram TF-IDF over 63 section-level
 │    (rag/retriever.py)│     chunks of the playbook (rag/chunking.py splits
 └──────────┬───────────┘     every practice/template/framework by its ## headings)
-           │ top-5 matching sections
+           │ top-6 matching sections
            ▼
 ┌─────────────────────┐     one Nebius Token Factory call, strictly
 │ 2. Generation        │     instructed to answer only from the retrieved

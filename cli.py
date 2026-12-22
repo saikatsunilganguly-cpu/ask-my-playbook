@@ -8,9 +8,8 @@
 from __future__ import annotations
 
 from rag.llm import NebiusNotConfigured, answer_question
-from rag.retriever import Retriever
+from rag.retriever import DEFAULT_TOP_K as TOP_K, Retriever
 
-TOP_K = 5
 
 
 def main() -> None:

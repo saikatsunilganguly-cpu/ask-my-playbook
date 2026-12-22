@@ -10,7 +10,7 @@ not a model bug."""
 
 import unittest
 
-from rag.retriever import Retriever
+from rag.retriever import DEFAULT_TOP_K, Retriever
 
 CASES = [
     ("How do you run a retrospective?", ["My retro rules", "The 5 stages", "Choosing a format"]),
@@ -19,6 +19,11 @@ CASES = [
     ("How do you deliver bad news to stakeholders?", ["Bad news rules"]),
     ("How do you run a one-to-one?", ["5-3-5 One-to-One Guide > First 5"]),
     ("Is 5-3-5 the length of the meeting?", ["The distinction that matters"]),
+    ("How do you run a daily scrum?", ["Daily Scrum > How I approach it"]),
+    ("How do you run backlog refinement?", ["Backlog Refinement > How I approach it"]),
+    ("What is user story mapping?", ["Story mapping"]),
+    ("How do you make retrospectives safe and blameless?", ["Blameless learning"]),
+    ("What are your leadership principles?", ["The common thread: my leadership principles"]),
     # "How I listen" is a useful extra but ranks 5th-6th as the corpus grows, so only the primary section is required.
     ("How much of your job is listening versus talking?", ["The distinction that matters"]),
     ("What is the 5-3-5 framework?", ["In one sentence"]),
@@ -39,12 +44,12 @@ class TestRealIndexRetrieval(unittest.TestCase):
 
     def test_required_sections_are_in_top5(self):
         for question, required in CASES:
-            labels = [f"{c.doc_title} > {c.section_heading}" for c in self.r.search(question, 5)]
+            labels = [f"{c.doc_title} > {c.section_heading}" for c in self.r.search(question, DEFAULT_TOP_K)]
             for needle in required:
                 with self.subTest(question=question, needle=needle):
                     self.assertTrue(
                         any(needle in label for label in labels),
-                        f"{needle!r} missing from top-5: {labels}",
+                        f"{needle!r} missing from top-k: {labels}",
                     )
 
     def test_off_topic_question_scores_low(self):
