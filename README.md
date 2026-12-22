@@ -15,7 +15,7 @@
 
 **Why it matters for hiring managers:** it shows how I run delivery (practices, templates, frameworks) and that I can ship and verify a working AI-assisted tool, with retrieval you can inspect and answers you can check against the source.
 
-**Stack:** Python · Streamlit · character n-gram TF-IDF retrieval over 63 playbook sections · Nebius Token Factory (`zai-org/GLM-5.4`, EU endpoint) for grounded, cited answers.
+**Stack:** Python · Streamlit · character n-gram TF-IDF retrieval over 93 playbook sections · Nebius Token Factory (`zai-org/GLM-5.4`, EU endpoint) for grounded, cited answers.
 
 A retrieval-augmented chatbot over my own [Scrum-Master-Playbook](https://github.com/saikatsunilganguly-cpu/Scrum-Master-Playbook) — ask it a Scrum Master / Agile delivery question and it answers **only from what I've actually written**, citing the exact section, rather than blending in generic Agile advice from the internet.
 
@@ -32,7 +32,7 @@ question
    │
    ▼
 ┌─────────────────────┐     local, free, no API call
-│ 1. Retrieval         │     character n-gram TF-IDF over 63 section-level
+│ 1. Retrieval         │     character n-gram TF-IDF over 93 section-level
 │    (rag/retriever.py)│     chunks of the playbook (rag/chunking.py splits
 └──────────┬───────────┘     every practice/template/framework by its ## headings)
            │ top-6 matching sections
@@ -50,6 +50,13 @@ question
 
 **Generation is the one step that costs anything**, and it's where the model has to actually reason over text rather than just match keywords — so that's where a hosted model on [Nebius Token Factory](https://tokenfactory.nebius.com) earns its keep. The system prompt (`rag/prompts.py`) is strict: answer only from the retrieved excerpts, cite the section, refuse to fill gaps from general training.
 
+## The visitor experience
+
+- **Topic paths** (retrospectives, conflict, facilitation, working agreements, 5-3-5, delivery) and follow-up suggestions. Each one is only a question sent through the pipeline above, and a test checks that it retrieves the section it is meant to.
+- **Sources you can read in place.** Sections the answer cites expand on the page; the rest of the six are listed separately.
+- **Third-person voice.** The assistant is an AI reading Sai's notes and does not speak as Sai.
+- **A gentle reveal, not fake streaming.** The complete answer arrives, then appears paragraph by paragraph over about a second. The Animations toggle or your system's reduced-motion setting turns it off.
+
 ## Project layout
 
 ```
@@ -63,8 +70,10 @@ rag/
 scripts/build_index.py  rebuilds /index from data/playbook-src
 index/                  prebuilt index, committed — works out of the box
 app.py                  Streamlit chat UI
+ui/journey.py           topic paths and follow-up questions (questions only, no answers)
+ui/answers.py           citation, refusal and formatting helpers
 cli.py                  terminal chat, no UI dependency
-tests/                  22 tests: chunking, retrieval (incl. a regression check on the real index), LLM call + error handling
+tests/                  46 tests: chunking, retrieval, LLM call, suggestions, citations and the app itself (headless, model mocked)
 docs/demo.png           screenshot of the live app
 ```
 
@@ -86,7 +95,7 @@ python cli.py
 streamlit run app.py
 ```
 
-Run the tests (install the requirements first, otherwise 9 of them error on a missing `scikit-learn`/`openai`; they need no network and no API key):
+Run the tests (install the requirements first, otherwise several error on missing packages; they need no network and no API key):
 
 ```bash
 pip install -r requirements.txt
@@ -125,6 +134,8 @@ The demo runs on [Streamlit Community Cloud](https://streamlit.io/cloud), deploy
 ## Limitations (honest edges)
 
 - **Not a general Agile chatbot.** It only knows what is in the playbook. For something the playbook doesn't cover it should say so, and that refusal is the point.
+- **It sees six sections, not the whole playbook.** "Not covered" is judged from those, so different wording can change the result. "How do you use Fist of Five?" misses the facilitation table that the suggested phrasing finds.
+- **No token streaming.** Citation and refusal checks need the whole answer, so the app shows what it found while the model writes.
 - **Retrieval is lexical.** Character n-gram TF-IDF matches words, not meaning. It recovers the sections a question needs well on the checks in `tests/test_retrieval_quality.py`, but it can miss: for "How do you handle conflict between two team members?" the *Conflict Resolution > My process* section is not retrieved. `EMBEDDING_BACKEND=minilm` is the planned upgrade.
 - **Tiny evaluation.** Retrieval quality was measured on a small hand-written question set, not a benchmark. Treat the numbers as a regression guard, not a claim.
 - **Generation is a hosted LLM.** The prompt forbids outside knowledge, but a model can still paraphrase loosely; the cited sections are there so you can check.
