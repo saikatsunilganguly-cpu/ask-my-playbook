@@ -12,7 +12,9 @@ from __future__ import annotations
 
 import streamlit as st
 
-from rag.llm import NebiusNotConfigured, answer_question
+import logging
+
+from rag.llm import NebiusNotConfigured, answer_with_meta
 from rag.retriever import Retriever
 
 st.set_page_config(page_title="Ask My Playbook", page_icon="📘", layout="centered")
@@ -63,6 +65,8 @@ if "history" not in st.session_state:
 for turn in st.session_state.history:
     with st.chat_message(turn["role"]):
         st.markdown(turn["content"])
+        if turn.get("provenance"):
+            st.caption(turn["provenance"])
         if turn["role"] == "assistant" and turn.get("sources"):
             with st.expander("Retrieved sections"):
                 for c in turn["sources"]:
@@ -81,14 +85,26 @@ if question:
     chunks = retriever.search(question, top_k=TOP_K)
 
     with st.chat_message("assistant"):
+        provenance = ""
         try:
-            answer = answer_question(question, chunks)
+            result = answer_with_meta(question, chunks)
+            answer = result.text
+            provenance = f"Answered by `{result.model}` via `{result.host}`"
         except NebiusNotConfigured as e:
             answer = (
                 "Generation isn't configured in this session: "
                 f"{e}\n\nBut retrieval still ran — here's what matched:"
             )
+        except Exception as e:  # API/network failure: show a clean message, never a traceback
+            logging.getLogger("ask_my_playbook").exception("generation failed")
+            answer = (
+                f"Generation failed (`{type(e).__name__}`). Retrieval still ran, so the "
+                "sections that matched your question are listed below. "
+                "Check the app's model name, endpoint and API key settings."
+            )
         st.markdown(answer)
+        if provenance:
+            st.caption(provenance)
         with st.expander("Retrieved sections", expanded=False):
             for c in chunks:
                 st.markdown(
@@ -96,4 +112,6 @@ if question:
                     f"(score {c.score:.2f}) — [{c.source_path}]({source_link(c.source_path)})"
                 )
 
-    st.session_state.history.append({"role": "assistant", "content": answer, "sources": chunks})
+    st.session_state.history.append(
+        {"role": "assistant", "content": answer, "sources": chunks, "provenance": provenance}
+    )

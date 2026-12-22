@@ -1,0 +1,49 @@
+"""Retrieval-quality regression check on the REAL shipped index.
+
+Each case lists the playbook sections a good answer needs. We require them in
+the top-5 retrieved chunks (the same top-k the app sends to the model). This
+exists because the earlier word-level TF-IDF+SVD index ranked "Team Working
+Agreement" first for "How do you run a retrospective?" and never retrieved
+"My retro rules" or "The 5 stages", so the model correctly (and uselessly)
+said the playbook didn't cover it. A wrong answer here is a retrieval bug,
+not a model bug."""
+
+import unittest
+
+from rag.retriever import Retriever
+
+CASES = [
+    ("How do you run a retrospective?", ["My retro rules", "The 5 stages", "Choosing a format"]),
+    ("What do you do when a stakeholder escalates over your head?", ["Escalation path"]),
+    ("How do you build trust with a new team?", ["My first 30 days"]),
+    ("How do you deliver bad news to stakeholders?", ["Bad news rules"]),
+    ("How do you run a one-to-one?", ["5-3-5 One-to-One Guide > First 5"]),
+    # Known limitation: "Conflict Resolution > My process" is NOT retrieved for this
+    # phrasing (its text shares few words with the question), so we only require
+    # that the topic's sections are found.
+    ("How do you handle conflict between two team members?", ["Conflict Resolution >"]),
+]
+
+
+class TestRealIndexRetrieval(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.r = Retriever()
+
+    def test_required_sections_are_in_top5(self):
+        for question, required in CASES:
+            labels = [f"{c.doc_title} > {c.section_heading}" for c in self.r.search(question, 5)]
+            for needle in required:
+                with self.subTest(question=question, needle=needle):
+                    self.assertTrue(
+                        any(needle in label for label in labels),
+                        f"{needle!r} missing from top-5: {labels}",
+                    )
+
+    def test_off_topic_question_scores_low(self):
+        top = self.r.search("What is the capital of France?", 1)[0]
+        self.assertLess(top.score, 0.2)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -70,3 +70,39 @@ class TestAnswerQuestion(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestProvenance(unittest.TestCase):
+    """The model name shown/logged must be what the API reported, not what we asked for."""
+
+    def setUp(self):
+        os.environ["NEBIUS_API_KEY"] = "test-key"
+        self.chunk = RetrievedChunk("x#0", "practices/x.md", "X", "Y", "Z content.", 0.9)
+
+    def tearDown(self):
+        os.environ.pop("NEBIUS_API_KEY", None)
+
+    def test_default_model_is_glm(self):
+        from rag import llm
+
+        self.assertEqual(llm.DEFAULT_MODEL, "zai-org/GLM-5.4")
+
+    def test_reports_served_model_and_host_from_response(self):
+        from rag import llm
+
+        resp = MagicMock(choices=[MagicMock(message=MagicMock(content="A."))])
+        resp.model = "zai-org/GLM-5.4"
+        with patch("openai.OpenAI") as MockOpenAI:
+            MockOpenAI.return_value.chat.completions.create.return_value = resp
+            ans = llm.answer_with_meta("q", [self.chunk], model="requested/model")
+        self.assertEqual(ans.model, "zai-org/GLM-5.4")
+        self.assertEqual(ans.requested_model, "requested/model")
+        self.assertEqual(ans.host, "api.tokenfactory.eu-south1.nebius.com")
+
+    def test_api_error_propagates_for_the_ui_to_handle(self):
+        from rag import llm
+
+        with patch("openai.OpenAI") as MockOpenAI:
+            MockOpenAI.return_value.chat.completions.create.side_effect = RuntimeError("404")
+            with self.assertRaises(RuntimeError):
+                llm.answer_with_meta("q", [self.chunk])

@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from rag.chunking import chunk_repo  # noqa: E402
-from rag.embeddings import fit_and_embed  # noqa: E402
+from rag.embeddings import chunk_embedding_text, fit_and_embed  # noqa: E402
 
 PLAYBOOK_SRC = ROOT / "data" / "playbook-src"
 INDEX_DIR = ROOT / "index"
@@ -34,7 +34,7 @@ def main() -> None:
 
     print(f"Chunked {PLAYBOOK_SRC} into {len(chunks)} sections.")
     print(f"Embedding backend: {backend}")
-    texts = [c.text for c in chunks]
+    texts = [chunk_embedding_text(c.as_dict()) for c in chunks]
     vectors = fit_and_embed(texts, INDEX_DIR, backend=backend)
 
     INDEX_DIR.mkdir(exist_ok=True)

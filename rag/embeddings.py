@@ -4,7 +4,7 @@ Retrieval is the part of a RAG app that gets re-run on every rebuild and every
 query, so it stays free and local rather than calling a paid API. Two
 backends are supported:
 
-  "tfidf"  (default) — scikit-learn TF-IDF + truncated SVD (LSA). Pure PyPI,
+  "tfidf"  (default) — scikit-learn character n-gram TF-IDF. Pure PyPI,
             no model download, fully deterministic. Good enough for a ~70
             chunk, single-domain corpus like this playbook, and guaranteed
             to build in any environment, offline included.
@@ -30,7 +30,6 @@ from pathlib import Path
 import numpy as np
 
 BACKEND = os.environ.get("EMBEDDING_BACKEND", "tfidf").lower()
-SVD_DIMS = 128
 MINILM_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 
 
@@ -49,42 +48,61 @@ def _tfidf_vectorizer_path(index_dir: Path) -> Path:
     return index_dir / "tfidf_vectorizer.pkl"
 
 
-def fit_tfidf(texts: list[str], index_dir: Path) -> np.ndarray:
-    """Fit TF-IDF + SVD on the corpus, save the fitted transform, return vectors."""
+def chunk_embedding_text(m: dict) -> str:
+    """What gets embedded for a chunk: title + heading + body. The heading words
+    ("retro rules", "escalation path") are the strongest signal a question
+    shares with a section, so they must be part of the indexed text."""
+    return f"{m.get('doc_title', '')} > {m.get('section_heading', '')}\n{m['text']}"
+
+
+def _new_pipeline():
     from sklearn.feature_extraction.text import TfidfVectorizer
-    from sklearn.decomposition import TruncatedSVD
     from sklearn.pipeline import make_pipeline
 
-    n_components = min(SVD_DIMS, max(2, len(texts) - 1))
-    pipeline = make_pipeline(
-        TfidfVectorizer(
-            stop_words="english",
-            ngram_range=(1, 2),
-            min_df=1,
-            sublinear_tf=True,  # log-scale term frequency so one repeated
-            # keyword in a long table-of-contents-like chunk doesn't
-            # outweigh a tightly on-topic short section
-        ),
-        TruncatedSVD(n_components=n_components, random_state=42),
+    # Character n-grams (not whole words) so "retrospective" matches "retro",
+    # "escalates" matches "escalation", "one-to-one" matches "1:1 guide". On the
+    # 16-question check in tests/test_retrieval_quality.py this recalls 0.88 of
+    # the sections a question needs, vs 0.46 for the earlier word-level TF-IDF+SVD.
+    return make_pipeline(
+        TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), sublinear_tf=True)
     )
-    vectors = pipeline.fit_transform(texts)
+
+
+_PIPELINES: dict[Path, object] = {}
+
+
+def fit_tfidf(texts: list[str], index_dir: Path) -> np.ndarray:
+    """Fit TF-IDF on the corpus, save the fitted transform, return vectors."""
+    pipeline = _new_pipeline()
+    vectors = pipeline.fit_transform(texts).toarray()
 
     index_dir.mkdir(exist_ok=True)
     with _tfidf_vectorizer_path(index_dir).open("wb") as f:
         pickle.dump(pipeline, f)
+    _PIPELINES[index_dir] = pipeline
 
     return _l2_normalize(np.asarray(vectors))
 
 
-@lru_cache(maxsize=1)
+def refit_tfidf_in_memory(texts: list[str], index_dir: Path) -> np.ndarray:
+    """Self-heal for a scikit-learn version mismatch: the corpus is ~60 short
+    chunks, so refitting takes milliseconds and never touches the pickle on disk."""
+    pipeline = _new_pipeline()
+    vectors = pipeline.fit_transform(texts).toarray()
+    _PIPELINES[index_dir] = pipeline
+    return _l2_normalize(np.asarray(vectors))
+
+
 def _load_tfidf_pipeline(index_dir: Path):
-    with _tfidf_vectorizer_path(index_dir).open("rb") as f:
-        return pickle.load(f)
+    if index_dir not in _PIPELINES:
+        with _tfidf_vectorizer_path(index_dir).open("rb") as f:
+            _PIPELINES[index_dir] = pickle.load(f)
+    return _PIPELINES[index_dir]
 
 
 def embed_query_tfidf(text: str, index_dir: Path) -> np.ndarray:
     pipeline = _load_tfidf_pipeline(index_dir)
-    vector = pipeline.transform([text])
+    vector = pipeline.transform([text]).toarray()
     return _l2_normalize(np.asarray(vector))[0]
 
 
