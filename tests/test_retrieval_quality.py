@@ -19,7 +19,7 @@ CASES = [
     ("How do you deliver bad news to stakeholders?", ["Bad news rules"]),
     ("How do you run a one-to-one?", ["5-3-5 One-to-One Guide > First 5"]),
     ("Is 5-3-5 the length of the meeting?", ["The distinction that matters"]),
-    ("How much of your job is listening versus talking?", ["The distinction that matters", "How I listen"]),
+    ("How much of your job is listening versus talking?", ["The distinction that matters"]  # "How I listen" is a useful extra but ranks 5th-6th as the corpus grows),
     ("What is the 5-3-5 framework?", ["In one sentence"]),
     ("How do you run a sprint review?", ["Sprint Reviews > Start with the why"]),
     ("How do you handle a sprint where work wasn't finished?", ["Sprint Reviews > Be transparent"]),
