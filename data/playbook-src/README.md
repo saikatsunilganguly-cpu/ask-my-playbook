@@ -20,6 +20,8 @@ So I pair it with my own counterweight: **5-3-5**. It is the most *I* talk in a 
 
 Read the full framework: **[The 5-3-5 Relationship Framework](frameworks/5-3-5-relationship-framework.md)**
 
+How I run the Scrum events, and the principles behind them: **[My Leadership Principles and Foundations](frameworks/leadership-principles.md)**
+
 ## The playbook
 
 | # | Practice | What you'll find |
@@ -33,6 +35,8 @@ Read the full framework: **[The 5-3-5 Relationship Framework](frameworks/5-3-5-r
 | 7 | [Conflict Resolution](practices/07-conflict-resolution.md) | Diagnose, facilitate, follow up |
 | 8 | [Stakeholder Management](practices/08-stakeholder-management.md) | Mapping, cadence, bad news, regulated environments |
 | 9 | [Sprint Reviews](practices/09-sprint-review.md) | Why before tickets, team-owned demos, honest outcomes, closing the feedback loop |
+| 10 | [Daily Scrum](practices/10-daily-scrum.md) | A conversation between Developers, not a status report |
+| 11 | [Backlog Refinement](practices/11-backlog-refinement.md) | Shared understanding, smaller slices, story mapping |
 
 ## Templates
 

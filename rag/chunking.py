@@ -24,6 +24,14 @@ class Chunk:
         return asdict(self)
 
 
+# Closing sections that repeat, with the same headings, at the end of many guides.
+# Left as separate tiny chunks, each one carries the document title and so outranks
+# the real content for almost any question about that guide (e.g. "Retrospectives >
+# Foundation" beating "Retrospectives > My retro rules"). They are merged into one
+# chunk per file instead; the source markdown is untouched.
+TAIL_HEADINGS = {"What I watch out for", "How I know it's working", "Foundation", "Where this comes from"}
+TAIL_MERGED_HEADING = "Watch-outs, success signs and foundation"
+
 _H1 = re.compile(r"^#\s+(.*)$")
 _H2 = re.compile(r"^##\s+(.*)$")
 
@@ -88,7 +96,23 @@ def chunk_markdown_file(path: Path, repo_root: Path) -> list[Chunk]:
             )
         )
 
-    return chunks
+    return _merge_tail_sections(chunks)
+
+
+def _merge_tail_sections(chunks: list[Chunk]) -> list[Chunk]:
+    merged: list[Chunk] = []
+    for c in chunks:
+        if c.section_heading in TAIL_HEADINGS:
+            prev = merged[-1] if merged else None
+            if prev is not None and prev.section_heading == TAIL_MERGED_HEADING:
+                prev.text = f"{prev.text}\n\n{c.text}"
+            else:
+                merged.append(
+                    Chunk(c.chunk_id, c.source_path, c.doc_title, TAIL_MERGED_HEADING, c.text)
+                )
+        else:
+            merged.append(c)
+    return merged
 
 
 def chunk_repo(repo_root: Path, exclude: tuple[str, ...] = ("README.md",)) -> list[Chunk]:

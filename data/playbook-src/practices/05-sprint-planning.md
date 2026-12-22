@@ -26,6 +26,10 @@ Plan to ~70–80% of theoretical capacity. Account for support/BAU load, ceremon
 
 Use throughput ranges (e.g. "we finish 8–12 items 85% of the time") rather than single-number velocity. See [Agile-Metrics-Lab](https://github.com/saikatsunilganguly-cpu/Agile-Metrics-Lab).
 
+## Make uncertainty visible
+
+Identify assumptions, technical risks and external dependencies rather than hiding them behind confident estimates.
+
 ## Anti-patterns I coach out
 
 | Anti-pattern | Response |
@@ -34,5 +38,17 @@ Use throughput ranges (e.g. "we finish 8–12 items 85% of the time") rather tha
 | Commitment = 120% of last sprint | Show the team's own completion history |
 | No Sprint Goal | Don't start until there is one |
 | Planning takes 4 hours | Better refinement beforehand |
+
+## What I watch out for
+
+Overcommitment, planning by velocity alone, unclear goals, and managers assigning work to individuals.
+
+## How I know it's working
+
+Developers understand the goal, can explain their forecast, and have enough clarity to begin collaborating. I don't equate a successful Sprint with completing every ticket originally selected: the Sprint Goal gives direction while allowing flexibility as the team learns.
+
+## Foundation
+
+The Scrum Guide defines Sprint Planning around why the Sprint is valuable, what can be Done, and how the work will be accomplished.
 
 Template: [sprint-planning-agenda.md](../templates/sprint-planning-agenda.md)

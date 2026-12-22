@@ -53,6 +53,14 @@ I work with the Product Owner and team to make sure important insights are under
 
 I don't want the Sprint Review to end with a collection of comments that nobody revisits.
 
+## What I watch out for
+
+Slide-heavy demonstrations, stakeholders remaining silent, presenting unfinished work as Done, and treating the review as formal acceptance.
+
+## How I know it's working
+
+Feedback influences product decisions, stakeholders participate, and the team learns something useful. I don't want people leaving simply saying "Nice demo".
+
 ## Where this comes from
 
 | Practice | Foundation |

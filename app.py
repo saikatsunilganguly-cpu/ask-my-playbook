@@ -15,11 +15,10 @@ import streamlit as st
 import logging
 
 from rag.llm import NebiusNotConfigured, answer_with_meta
-from rag.retriever import Retriever
+from rag.retriever import DEFAULT_TOP_K as TOP_K, Retriever
 
 st.set_page_config(page_title="Ask My Playbook", page_icon="📘", layout="centered")
 
-TOP_K = 5
 REPO_URL = "https://github.com/saikatsunilganguly-cpu/Scrum-Master-Playbook"
 
 
