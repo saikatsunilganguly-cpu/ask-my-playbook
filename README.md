@@ -3,16 +3,19 @@
 > **Interview my Scrum Master playbook, live: [ask-my-playbook.streamlit.app](https://ask-my-playbook.streamlit.app)**
 > Ask a real delivery question and get an answer grounded in my own written practices, with the exact section cited. If the playbook doesn't cover it, it says so instead of guessing.
 
+![Ask My Playbook answering "How do you run a retrospective?" with cited sections and the model that served it](docs/demo.png)
+
 **Try asking:**
+- *How do you run a retrospective?*
 - *What is your escalation path, and how fast does it move?*
 - *How do you build trust with a new team?*
-- *How do you choose a retrospective format?*
+- *How do you deliver bad news to stakeholders?*
 
-**Why it matters for hiring managers:** it shows how I run delivery (practices, templates, frameworks) and that I can ship a working AI-assisted tool, with retrieval you can inspect and answers you can verify against the source.
+**What to expect:** the first visit after a quiet period shows Streamlit's "wake this app" button (free hosting sleeps when idle); click it and wait ~30 seconds. Every answer ends with the sections it drew on and a line naming the model and endpoint that actually produced it.
 
-**Stack:** Python · Streamlit · TF-IDF + SVD retrieval over 63 playbook sections · Nebius Token Factory (`zai-org/GLM-5.4`) for grounded, cited answers.
+**Why it matters for hiring managers:** it shows how I run delivery (practices, templates, frameworks) and that I can ship and verify a working AI-assisted tool, with retrieval you can inspect and answers you can check against the source.
 
-`retrieval: TF-IDF + SVD (zero-dependency default) → optional MiniLM upgrade` · `generation: Nebius Token Factory (GLM-5.4), grounded + cited`
+**Stack:** Python · Streamlit · character n-gram TF-IDF retrieval over 63 playbook sections · Nebius Token Factory (`zai-org/GLM-5.4`, EU endpoint) for grounded, cited answers.
 
 A retrieval-augmented chatbot over my own [Scrum-Master-Playbook](https://github.com/saikatsunilganguly-cpu/Scrum-Master-Playbook) — ask it a Scrum Master / Agile delivery question and it answers **only from what I've actually written**, citing the exact section, rather than blending in generic Agile advice from the internet.
 
@@ -29,7 +32,7 @@ question
    │
    ▼
 ┌─────────────────────┐     local, free, no API call
-│ 1. Retrieval         │     TF-IDF + truncated SVD over 63 section-level
+│ 1. Retrieval         │     character n-gram TF-IDF over 63 section-level
 │    (rag/retriever.py)│     chunks of the playbook (rag/chunking.py splits
 └──────────┬───────────┘     every practice/template/framework by its ## headings)
            │ top-5 matching sections
@@ -43,7 +46,7 @@ question
      answer + citations
 ```
 
-**Retrieval is deliberately free and local — that's a design choice, not a shortcut.** It's the part of a RAG app that runs on every keystroke and every rebuild, so `rag/embeddings.py` defaults to a scikit-learn TF-IDF + SVD model instead of a paid embeddings API: zero dependencies beyond PyPI, zero model download, zero rate limit, fully reproducible the moment someone clones the repo. Set `EMBEDDING_BACKEND=minilm` and rerun `scripts/build_index.py` to upgrade retrieval to real sentence embeddings ([sentence-transformers](https://www.sbert.net/)) — the interface is already pluggable for it, it's a one-line swap.
+**Retrieval is deliberately free and local — that's a design choice, not a shortcut.** It's the part of a RAG app that runs on every keystroke and every rebuild, so `rag/embeddings.py` defaults to a scikit-learn character n-gram TF-IDF model instead of a paid embeddings API: no dependencies beyond PyPI, zero model download, zero rate limit, fully reproducible the moment someone clones the repo. Set `EMBEDDING_BACKEND=minilm` and rerun `scripts/build_index.py` to upgrade retrieval to real sentence embeddings ([sentence-transformers](https://www.sbert.net/)) — the interface is already pluggable for it, it's a one-line swap.
 
 **Generation is the one step that costs anything**, and it's where the model has to actually reason over text rather than just match keywords — so that's where a hosted model on [Nebius Token Factory](https://tokenfactory.nebius.com) earns its keep. The system prompt (`rag/prompts.py`) is strict: answer only from the retrieved excerpts, cite the section, refuse to fill gaps from general training.
 
@@ -61,7 +64,8 @@ scripts/build_index.py  rebuilds /index from data/playbook-src
 index/                  prebuilt index, committed — works out of the box
 app.py                  Streamlit chat UI
 cli.py                  terminal chat, no UI dependency
-tests/                  unit tests for chunking, retrieval, and the LLM call shape
+tests/                  22 tests: chunking, retrieval (incl. a regression check on the real index), LLM call + error handling
+docs/demo.png           screenshot of the live app
 ```
 
 ## Run it locally
@@ -74,7 +78,7 @@ pip install -r requirements.txt
 # Retrieval works immediately — the index ships prebuilt:
 python cli.py
 
-# Generation needs a free Nebius Token Factory key (https://tokenfactory.nebius.com):
+# Generation needs a Nebius Token Factory API key (https://tokenfactory.nebius.com):
 cp .env.example .env   # fill in NEBIUS_API_KEY, then:
 export $(cat .env | xargs)
 python cli.py
@@ -82,11 +86,14 @@ python cli.py
 streamlit run app.py
 ```
 
-Run the tests with:
+Run the tests (install the requirements first, otherwise 9 of them error on a missing `scikit-learn`/`openai`; they need no network and no API key):
 
 ```bash
+pip install -r requirements.txt
 python -m unittest discover -s tests
 ```
+
+The same command runs in GitHub Actions on every push.
 
 ## Re-syncing the playbook content
 
@@ -98,28 +105,30 @@ cp -r practices templates frameworks README.md /path/to/ask-my-playbook/data/pla
 python scripts/build_index.py
 ```
 
-## Deploying a public demo (Hugging Face Spaces)
+## Deploying (how the live demo is hosted)
 
-1. Create a new **Streamlit** Space on [huggingface.co/new-space](https://huggingface.co/new-space).
-2. Push this repo to it (`git remote add space https://huggingface.co/spaces/<you>/ask-my-playbook && git push space main`), or connect it to this GitHub repo directly from the Space's settings.
-3. In the Space's **Settings → Variables and secrets**, add `NEBIUS_API_KEY` as a **secret** (never commit it — `.env` is gitignored here for exactly that reason).
-4. The Space builds `app.py` with `requirements.txt` automatically. Retrieval works immediately from the committed `/index`; generation comes alive as soon as the secret is set.
+The demo runs on [Streamlit Community Cloud](https://streamlit.io/cloud), deployed from `main` of this repo with `app.py` as the entry point.
+
+1. Create the app from this GitHub repo.
+2. In the app's **Settings → Secrets**, add `NEBIUS_API_KEY = "..."`. Never commit it: `.env` and `.streamlit/secrets.toml` are gitignored, and the key is only ever read from the environment.
+3. Optional overrides in the same place: `NEBIUS_MODEL`, `NEBIUS_BASE_URL`. Defaults are `zai-org/GLM-5.4` and `https://api.tokenfactory.eu-south1.nebius.com/v1/`.
+4. Every answer shows the model name the API reported and the endpoint host, so you can confirm what is really running. The same line is written to the app log.
 
 ## Troubleshooting
 
-**Every question returns the same chunks with ~0.00 scores**, often alongside a `scikit-learn version X, using version Y` warning: the committed `/index` was built with a different scikit-learn version than you have installed, and the pickled vectorizer silently returns near-zero vectors across that mismatch instead of erroring. Fix:
+**Generation failed (`NotFoundError` / 404)**: the model name or the endpoint is wrong for your account. Token Factory accounts can be region-pinned, so the generic host may 404 where your region's host works. List the models your key can use with `GET <base_url>/models` and set `NEBIUS_MODEL` / `NEBIUS_BASE_URL` to match.
 
-```bash
-python scripts/build_index.py
-```
+**`AuthenticationError` (401)**: `NEBIUS_API_KEY` is missing, mistyped or revoked. Check the key shows as active on your Token Factory account and create a new one if not.
 
-This rebuilds the index with whichever scikit-learn you actually have. The retriever also checks this itself now and raises a clear `RuntimeWarning` naming the fix, rather than leaving you to notice from the scores alone.
+**scikit-learn version warning**: the committed index records the scikit-learn version that built it. On a mismatch the retriever warns and refits the (tiny) index in memory so results stay correct; run `python scripts/build_index.py` to make it permanent.
 
-**`openai.AuthenticationError: 401 Unable authenticate`**: either `NEBIUS_API_KEY` is wrong/unset, or (if you're reusing a key tied to a former employer's org) that org's access to Token Factory may have been revoked after offboarding. Check that you can still sign in at tokenfactory.nebius.com and that the key shows as active there; if not, create a new key under your own personal account.
+## Limitations (honest edges)
 
-## What this is *not*
-
-It's not a general Agile chatbot — ask it something the playbook doesn't cover (say, a question about a specific ticketing tool) and it should tell you that plainly rather than invent an answer. That refusal is the point: a RAG demo is only convincing if it's honest about the edges of its own knowledge.
+- **Not a general Agile chatbot.** It only knows what is in the playbook. For something the playbook doesn't cover it should say so, and that refusal is the point.
+- **Retrieval is lexical.** Character n-gram TF-IDF matches words, not meaning. It recovers the sections a question needs well on the checks in `tests/test_retrieval_quality.py`, but it can miss: for "How do you handle conflict between two team members?" the *Conflict Resolution > My process* section is not retrieved. `EMBEDDING_BACKEND=minilm` is the planned upgrade.
+- **Tiny evaluation.** Retrieval quality was measured on a small hand-written question set, not a benchmark. Treat the numbers as a regression guard, not a claim.
+- **Generation is a hosted LLM.** The prompt forbids outside knowledge, but a model can still paraphrase loosely; the cited sections are there so you can check.
+- **Free hosting sleeps** when idle, so the first request after a quiet period is slow.
 
 ---
 
