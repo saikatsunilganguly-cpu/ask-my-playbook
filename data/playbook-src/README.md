@@ -10,12 +10,12 @@
 
 Scrum gives us **3-5-3**: 3 accountabilities, 5 events, 3 artifacts. It's a good structure. But structure alone doesn't build a team. Teams that stay high-performing do it through trust.
 
-So I pair it with my own counterweight: **5-3-5**.
+So I pair it with my own counterweight: **5-3-5**. It is the most *I* talk in a one-to-one (5 minutes on the person, 3 on the work, 5 on help), because the Scrum Master and Agile Delivery role is mostly listening: roughly 90% of my working week, by my own rule of thumb.
 
 | Scrum's 3-5-3 | My 5-3-5 |
 |---|---|
 | The structure of the work | The relationships that make the work happen |
-| Accountabilities, events, artifacts | Person, work, help |
+| Accountabilities, events, artifacts | Person, work, help (the minutes I *talk*; the rest of the role is listening) |
 | What the Scrum Guide asks for | What the people doing the work need |
 
 Read the full framework: **[The 5-3-5 Relationship Framework](frameworks/5-3-5-relationship-framework.md)**
