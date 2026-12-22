@@ -4,9 +4,9 @@
 > Ask a real delivery question and get an answer grounded in my own written practices, with the exact section cited. If the playbook doesn't cover it, it says so instead of guessing.
 
 **Try asking:**
-- *How do you run a retrospective when the team uses AI tools?*
-- *What do you do when a stakeholder escalates over your head?*
-- *How do you coach a team that treats Scrum events as a checklist?*
+- *What is your escalation path, and how fast does it move?*
+- *How do you build trust with a new team?*
+- *How do you choose a retrospective format?*
 
 **Why it matters for hiring managers:** it shows how I run delivery (practices, templates, frameworks) and that I can ship a working AI-assisted tool, with retrieval you can inspect and answers you can verify against the source.
 
