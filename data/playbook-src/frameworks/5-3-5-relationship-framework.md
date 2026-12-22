@@ -72,10 +72,23 @@ If 90% of the job is listening, it has to be a skill I practise, not a pause bet
 | **Emotional intelligence** (Daniel Goleman) | EI breaks into self-awareness, self-management, social awareness and relationship management: reading what's underneath what someone says, then acting on it. | Listening is the social-awareness half; the final 5 is the relationship-management half. Hearing what's under "I'm fine," then turning it into a concrete offer of help, every time, instead of leaving it to whether I happen to notice. |
 | **Engagement & retention** (Gallup Q12; Self-Determination Theory, Deci & Ryan) | "Someone at work cares about me as a person" and "my opinions count" are among Gallup's strongest predictors of retention and discretionary effort. SDT says sustained engagement needs autonomy, competence and relatedness. People leave for "I wasn't growing" or "no one noticed" more often than for pay. | The first 5 builds relatedness directly, and being listened to is what "my opinions count" feels like. The final 5, "what skill do you want to grow," "what can I take off your plate", protects their autonomy and competence on a recurring basis, not as an annual review line. |
 | **Team development** (Tuckman's forming-storming-norming-performing; Lencioni's Five Dysfunctions) | Both models put trust as the foundation everything else is built on. Without it, teams stall in storming, or sit on Lencioni's "absence of trust," which cascades into fear of conflict and avoided accountability. | A structured, weekly dose of 5-3-5 is a trust-building mechanism applied consistently enough to move a team up that ladder, not something left to accumulate as a side effect of shipping together. |
+| **Servant leadership** (Robert Greenleaf; Google's Project Oxygen) | Project Oxygen studied Google's own managers and found coaching, listening, and caring about team members' success and wellbeing were the behaviours that separated the best managers, not technical expertise. Greenleaf's servant leadership starts from the same premise: the leader's job is to serve the people doing the work first. | The final 5, and the listening underneath it, is servant leadership made concrete rather than aspirational. "What can I take off your plate," "who do you want me to connect you with", these are the exact behaviours Oxygen found in Google's highest-rated managers, asked on a weekly cadence instead of left to an annual review. |
 
 **Where Agile and Scrum come in.** None of this works without the cadence Agile already provides. Agile's own principles, build projects around motivated individuals and trust them to get the job done, and the best architectures and designs emerge from self-organizing teams, are psychological-safety and autonomy principles stated outright. 5-3-5 is a mechanism for living those out person by person, rather than leaving them as values on a poster.
 
 Scrum's event rhythm is what makes it operational rather than aspirational. The Daily Scrum, Review and Retrospective already create short, frequent feedback loops on the *work*. 5-3-5 adds the layer underneath them: a recurring one-to-one where the person, not the backlog, is the agenda. And the Scrum Master accountability, serving the Scrum Team, is in practice the final 5 translated into a job description, built on the listening that comes before it. Agile creates the conditions: short cycles, visible work, self-organization. 5-3-5 is the discipline that makes sure a person, not just a process, is on the receiving end of them.
+
+## The business case (why this isn't just "soft skills")
+
+This shows up in numbers a delivery leader has to own, not just in a nicer one-to-one.
+
+**Turnover is expensive, and it scales with seniority.** Gallup estimates replacing a frontline employee costs around 40% of their salary, a technical professional around 80%, and a manager or leader around 200%, recruiting, onboarding and the productivity dip while a replacement ramps up, before counting lost domain knowledge. A team that loses one senior engineer mid-program doesn't just lose a seat; it loses sprint velocity and institutional context for months. Retention is cheaper than almost any alternative, and 5-3-5 is a retention mechanism that costs fifteen minutes of my talking a week.
+
+**Hidden risk is the risk that bites you.** A sprint that looks green on the board because nobody felt safe raising the real blocker in stand-up is a sprint that's lying to you. Teams with higher psychological safety surface problems earlier, in a private 1:1 if nowhere else, which means a risk reaches the Sprint Review or the stakeholder update as something managed, instead of landing as a surprise two sprints later. Listening is how that risk actually reaches me in the first place.
+
+**Stable teams forecast better.** Velocity volatility traces back to people problems more often than technical ones: disengagement, unplanned absence, attrition mid-sprint. A team where people feel heard and are visibly growing produces more predictable throughput, which is the thing every delivery dashboard is actually trying to measure.
+
+5-3-5 isn't a culture initiative that runs alongside delivery. It's a risk-reduction and forecasting tool that happens to also be the right way to treat people.
 
 ## The three parts
 
@@ -175,3 +188,18 @@ I don't track these as scores. I look for the pattern, and I talk less when it s
 ## Template
 
 See [templates/5-3-5-one-to-one.md](../templates/5-3-5-one-to-one.md).
+
+## Further reading
+
+The research this framework draws on, if you want to go to the source rather than take my word for it:
+
+- Edmondson, A. — *The Fearless Organization* (2018); Google's "Project Aristotle" (re:Work, 2015) on psychological safety
+- Rogers, C. & Farson, R. — *Active Listening* (1957); Kline, N. — *Time to Think* (1999)
+- Goleman, D. — *Emotional Intelligence* (1995) and *Working with Emotional Intelligence* (1998)
+- Gallup — *State of the Global Workplace* reports; Gallup Q12 engagement research; Gallup's research on employee turnover and replacement cost
+- Deci, E. & Ryan, R. — Self-Determination Theory (autonomy, competence, relatedness)
+- Tuckman, B. — "Developmental Sequence in Small Groups" (1965), the forming-storming-norming-performing model
+- Lencioni, P. — *The Five Dysfunctions of a Team* (2002)
+- Greenleaf, R. — *Servant Leadership* (1977); Google's "Project Oxygen" (re:Work) on manager behaviours
+- *The Scrum Guide* (Schwaber & Sutherland) — the 3-5-3 structure and the Scrum Master accountability
+- *The Manifesto for Agile Software Development* and its Principles (2001)
