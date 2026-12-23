@@ -12,7 +12,7 @@ import numpy as np
 
 from .embeddings import chunk_embedding_text, embed_query, refit_tfidf_in_memory
 
-DEFAULT_TOP_K = 6  # sections sent to the model; 5 dropped needed sections once the playbook grew
+DEFAULT_TOP_K = 8  # closest sections by wording, shown when there is no cited answer
 DEFAULT_INDEX_DIR = Path(__file__).resolve().parent.parent / "index"
 
 
@@ -82,6 +82,16 @@ class Retriever:
                 RuntimeWarning,
                 stacklevel=2,
             )
+
+    def all_sections(self) -> list[RetrievedChunk]:
+        """The whole playbook in reading order. It is small enough to send to
+        the model complete, so a word-match miss can't hide a section."""
+        return [
+            RetrievedChunk(**{k: m[k] for k in (
+                "chunk_id", "source_path", "doc_title", "section_heading", "text"
+            )}, score=0.0)
+            for m in self.metadata
+        ]
 
     def search(self, query: str, top_k: int = DEFAULT_TOP_K) -> list[RetrievedChunk]:
         q = embed_query(query, self.index_dir, backend=self.backend)

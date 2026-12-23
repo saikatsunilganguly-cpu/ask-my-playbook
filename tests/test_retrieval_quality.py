@@ -1,7 +1,8 @@
 """Retrieval-quality regression check on the REAL shipped index.
 
-Each case lists the playbook sections a good answer needs. We require them in
-the top-5 retrieved chunks (the same top-k the app sends to the model). This
+The model gets the whole playbook, so this no longer decides what it can
+answer. It keeps the fallback list useful: the closest sections shown when
+there is no cited answer. Each case lists sections that list must include. This
 exists because the earlier word-level TF-IDF+SVD index ranked "Team Working
 Agreement" first for "How do you run a retrospective?" and never retrieved
 "My retro rules" or "The 5 stages", so the model correctly (and uselessly)
@@ -41,7 +42,7 @@ class TestRealIndexRetrieval(unittest.TestCase):
     def setUpClass(cls):
         cls.r = Retriever()
 
-    def test_required_sections_are_in_top5(self):
+    def test_required_sections_are_in_the_closest_list(self):
         for question, required in CASES:
             labels = [f"{c.doc_title} > {c.section_heading}" for c in self.r.search(question, DEFAULT_TOP_K)]
             for needle in required:

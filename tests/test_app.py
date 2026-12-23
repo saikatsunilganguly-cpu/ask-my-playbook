@@ -14,6 +14,7 @@ from rag.llm import DEFAULT_MODEL, Answer
 from rag.prompts import SYSTEM_PROMPT
 from rag.retriever import DEFAULT_TOP_K, Retriever
 from ui.journey import EDGE_QUESTION, PATHS
+from ui.limits import MAX_PER_VISIT, MAX_QUESTION_CHARS, DailyLimit
 
 ROOT = Path(__file__).resolve().parent.parent
 RETRO = "How do you run a retrospective?"
@@ -36,15 +37,14 @@ def text_of(at):
 
 
 class TestArchitectureInvariants(unittest.TestCase):
-    def test_index_is_the_92_section_chunking_of_the_vendored_playbook(self):
+    def test_index_is_the_97_section_chunking_of_the_vendored_playbook(self):
         lines = (ROOT / "index" / "metadata.jsonl").read_text().splitlines()
         indexed = [json.loads(line) for line in lines]
         fresh = [c.as_dict() for c in chunk_repo(ROOT / "data" / "playbook-src")]
-        self.assertEqual(len(indexed), 92)
+        self.assertEqual(len(indexed), 97)
         self.assertEqual(indexed, fresh)
 
-    def test_top_six_local_tfidf_and_the_same_model(self):
-        self.assertEqual(DEFAULT_TOP_K, 6)
+    def test_local_tfidf_and_the_same_model(self):
         self.assertEqual(Retriever().backend, "tfidf")
         self.assertEqual(DEFAULT_MODEL, "zai-org/GLM-5.4")
 
@@ -64,7 +64,7 @@ class TestApp(unittest.TestCase):
         self.assertIn(EDGE_QUESTION, labels)
         self.assertEqual(at.toggle(key="motion").label, "Animations")
 
-    def test_one_question_means_one_call_with_six_sections(self):
+    def test_one_question_means_one_call_with_the_whole_playbook(self):
         with patch("rag.llm.answer_with_meta", side_effect=grounded) as call:
             at = app().run()
             at.chat_input[0].set_value(RETRO).run()
@@ -72,7 +72,7 @@ class TestApp(unittest.TestCase):
             at.toggle(key="motion").set_value(False).run()
         self.assertFalse(at.exception)
         self.assertEqual(call.call_count, 1)
-        self.assertEqual(len(call.call_args.args[1]), 6)
+        self.assertEqual(len(call.call_args.args[1]), len(Retriever().metadata))
         turn = at.session_state["history"][-1]
         self.assertEqual(turn["status"], "ok")
         self.assertEqual(len(turn["cited"]), 1)
@@ -110,12 +110,55 @@ class TestApp(unittest.TestCase):
         self.assertEqual(call.call_count, 2)
         self.assertEqual(len(at.session_state["history"]), 2)
 
+    def test_cited_sections_only_no_list_of_everything_sent(self):
+        with patch("rag.llm.answer_with_meta", side_effect=grounded):
+            at = app().run()
+            at.chat_input[0].set_value(RETRO).run()
+        self.assertEqual(len(at.expander), 1)
+
+    def test_visit_limit_stops_calls_and_still_shows_sections(self):
+        with patch("rag.llm.answer_with_meta", side_effect=grounded) as call:
+            at = app().run()
+            at.session_state["asked_count"] = MAX_PER_VISIT
+            at.chat_input[0].set_value(RETRO).run()
+        self.assertFalse(at.exception)
+        call.assert_not_called()
+        self.assertEqual(at.session_state["history"][-1]["status"], "limited")
+        self.assertEqual(len(at.session_state["history"][-1]["sources"]), DEFAULT_TOP_K)
+        self.assertNotIn("Keep exploring", text_of(at))
+
+    def test_start_over_does_not_reset_the_visit_limit(self):
+        with patch("rag.llm.answer_with_meta", side_effect=grounded):
+            at = app().run()
+            at.chat_input[0].set_value(RETRO).run()
+            at.button(key="reset").click().run()
+        self.assertEqual(at.session_state["asked_count"], 1)
+
+    def test_privacy_note_and_question_length_cap(self):
+        at = app().run()
+        self.assertIn("leave out names and confidential details", text_of(at))
+        self.assertEqual(at.chat_input[0].max_chars, MAX_QUESTION_CHARS)
+
+    def test_safety_answer_does_not_offer_more_topics(self):
+        cite = "Get help now.\n\nSources:\n- When It's Bigger Than Scrum > If someone may be in danger"
+        with patch("rag.llm.answer_with_meta", return_value=reply(cite)):
+            at = app().run()
+            at.chat_input[0].set_value("help").run()
+        self.assertEqual(len(at.session_state["history"][-1]["cited"]), 1)
+        self.assertNotIn("Keep exploring", text_of(at))
+
     def test_start_over_clears_the_conversation(self):
         with patch("rag.llm.answer_with_meta", side_effect=grounded):
             at = app().run()
             at.chat_input[0].set_value(RETRO).run()
             at.button(key="reset").click().run()
         self.assertEqual(at.session_state["history"], [])
+
+
+class TestDailyLimit(unittest.TestCase):
+    def test_allows_up_to_the_limit_then_stops(self):
+        daily = DailyLimit(2)
+        self.assertEqual([daily.take() for _ in range(3)], [True, True, False])
 
 
 class TestAccessibility(unittest.TestCase):

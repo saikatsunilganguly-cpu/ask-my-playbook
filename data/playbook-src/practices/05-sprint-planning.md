@@ -24,7 +24,7 @@ Plan to ~70–80% of theoretical capacity. Account for support/BAU load, ceremon
 
 ## Forecasting
 
-Use throughput ranges (e.g. "we finish 8–12 items 85% of the time") rather than single-number velocity. See [Agile-Metrics-Lab](https://github.com/saikatsunilganguly-cpu/Agile-Metrics-Lab).
+Use throughput ranges (e.g. "we finish 8–12 items 85% of the time") rather than single-number velocity.
 
 ## Make uncertainty visible
 

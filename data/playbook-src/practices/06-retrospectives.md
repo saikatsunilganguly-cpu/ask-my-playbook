@@ -38,7 +38,7 @@ People need to feel safe enough to tell the truth before a team can meaningfully
 
 ## Choosing a format
 
-I vary facilitation techniques according to what the team needs. Start/Stop/Continue, timelines or silent brainstorming can all be useful, but the format is secondary to the conversation. See the full [Agile-Retrospective-Toolkit](https://github.com/saikatsunilganguly-cpu/Agile-Retrospective-Toolkit): 56 formats grouped by team situation.
+I vary facilitation techniques according to what the team needs. Start/Stop/Continue, timelines or silent brainstorming can all be useful, but the format is secondary to the conversation.
 
 ## AI-assisted retros
 

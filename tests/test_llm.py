@@ -64,6 +64,9 @@ class TestAnswerQuestion(unittest.TestCase):
         )
         messages = MockOpenAI.return_value.chat.completions.create.call_args.kwargs["messages"]
         self.assertEqual(messages[0]["role"], "system")
+        call = MockOpenAI.return_value.chat.completions.create.call_args.kwargs
+        self.assertEqual(call["max_tokens"], llm.MAX_ANSWER_TOKENS)
+        self.assertEqual(MockOpenAI.call_args.kwargs["timeout"], llm.TIMEOUT_SECONDS)
         self.assertIn("ONLY", messages[0]["content"])
         self.assertIn("Z content.", messages[1]["content"])
 
@@ -98,6 +101,15 @@ class TestProvenance(unittest.TestCase):
         self.assertEqual(ans.model, "zai-org/GLM-5.4")
         self.assertEqual(ans.requested_model, "requested/model")
         self.assertEqual(ans.host, "api.tokenfactory.eu-south1.nebius.com")
+
+    def test_cut_short_answer_is_flagged(self):
+        from rag import llm
+
+        for reason, expected in (("length", True), ("stop", False)):
+            choice = MagicMock(message=MagicMock(content="A."), finish_reason=reason)
+            with patch("openai.OpenAI") as MockOpenAI:
+                MockOpenAI.return_value.chat.completions.create.return_value = MagicMock(choices=[choice])
+                self.assertEqual(llm.answer_with_meta("q", [self.chunk]).truncated, expected)
 
     def test_api_error_propagates_for_the_ui_to_handle(self):
         from rag import llm
