@@ -140,16 +140,6 @@ Each part is a budget for what *I* say. Their talking fills everything around it
 - **Someone who talks a lot:** I still listen first, then steer gently towards the final 5 so there's a concrete next step.
 - **Leaders and stakeholders:** same order. Their pressures first (listening), the delivery update brief, then what they need from the team.
 
-## A real example (anonymised)
-
-During a restructuring, a developer on my team was moved into a new pod. He was getting used to new people and new ways of working. At the same time, his family was going through critical surgeries at home.
-
-None of that showed up on the board. In stand-ups he gave normal updates.
-
-In our one-to-one, the **first 5** is where it came out. The **3** on work stayed at three minutes: he knew what he was doing and didn't need more. What he needed was the **final 5**: someone to tell him things would be OK, and that we were there to support him in any way possible.
-
-That's the point of the framework. A status meeting would have checked his tickets and missed the person.
-
 ## What it creates
 
 | After 1 month | After 3 months | After 6 months |
@@ -196,9 +186,6 @@ I don't track these as scores. I look for the pattern, and I talk less when it s
 
 **2 minutes (with the "why"):**
 > "Scrum gives teams 3-5-3: three accountabilities, five events, three artifacts. It's a good structure for the work. What it doesn't do is guarantee trust, and there's a lot of research that says trust is the actual bottleneck on team performance. Google's Project Aristotle looked at 180 teams and found psychological safety, feeling safe to take a risk in front of your team, was the single biggest predictor of how well a team performed, ahead of who was on it. So I built 5-3-5 as the counterweight. The important bit is that it's not a meeting agenda; it's a limit on how much I talk. In my working week I'm listening roughly 90% of the time, so 5-3-5 governs the other 10%: five minutes on the person, three on the work, five on how I can help them. The first five is a weekly safety deposit; mostly I'm asking and listening, telling someone with my attention that this relationship isn't contingent on this sprint's output. The last five is where emotional intelligence turns into action instead of just empathy: I'm not just hearing what they need, I'm committing to do something about it. And there's a retention angle too: Gallup's research keeps finding that 'someone at work cares about me' and 'my opinions count' predict whether people stay more reliably than pay does. People don't usually quit because of the work. They quit because they stopped growing or stopped feeling noticed. Agile already gives us the conditions for this: short cycles, self-organizing teams, trust the people doing the work. Scrum gives us the events. 5-3-5 is the discipline that makes sure, underneath all of that, there's still a person in the room, and that I'm the one listening."
-
-**The story that goes with it:**
-> "During a restructuring, one of my developers was settling into a new pod while his family was going through critical surgeries at home. None of that was on the board. It came out in the first five minutes of our one-to-one. He didn't need more than three minutes on work. What he needed was the last five: someone to tell him things would be OK and that we'd support him any way we could. That's why I protect the person part of the one-to-one."
 
 ## Template
 
