@@ -15,7 +15,7 @@
 
 **Why it matters for hiring managers:** it shows how I run delivery (practices, templates, frameworks) and that I can ship and verify a working AI-assisted tool, with retrieval you can inspect and answers you can check against the source.
 
-**Stack:** Python · Streamlit · character n-gram TF-IDF retrieval over 93 playbook sections · Nebius Token Factory (`zai-org/GLM-5.4`, EU endpoint) for grounded, cited answers.
+**Stack:** Python · Streamlit · character n-gram TF-IDF retrieval over 92 playbook sections · Nebius Token Factory (`zai-org/GLM-5.4`, EU endpoint) for grounded, cited answers.
 
 A retrieval-augmented chatbot over my own [Scrum-Master-Playbook](https://github.com/saikatsunilganguly-cpu/Scrum-Master-Playbook) — ask it a Scrum Master / Agile delivery question and it answers **only from what I've actually written**, citing the exact section, rather than blending in generic Agile advice from the internet.
 
@@ -32,7 +32,7 @@ question
    │
    ▼
 ┌─────────────────────┐     local, free, no API call
-│ 1. Retrieval         │     character n-gram TF-IDF over 93 section-level
+│ 1. Retrieval         │     character n-gram TF-IDF over 92 section-level
 │    (rag/retriever.py)│     chunks of the playbook (rag/chunking.py splits
 └──────────┬───────────┘     every practice/template/framework by its ## headings)
            │ top-6 matching sections
