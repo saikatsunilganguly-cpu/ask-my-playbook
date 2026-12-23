@@ -123,10 +123,11 @@ def chunk_repo(repo_root: Path, exclude: tuple[str, ...] = ("README.md",)) -> li
     so its chunks score a shallow match against almost any question and
     crowd out the specific section that actually answers it. It stays in the
     vendored copy for anyone browsing the source, just not in the index.
+    `interview/` is left out too: it is how I describe my practice, not guidance.
     """
     all_chunks: list[Chunk] = []
     for path in sorted(repo_root.rglob("*.md")):
-        if path.name in exclude:
+        if path.name in exclude or path.relative_to(repo_root).parts[0] == "interview":
             continue
         all_chunks.extend(chunk_markdown_file(path, repo_root))
     return all_chunks

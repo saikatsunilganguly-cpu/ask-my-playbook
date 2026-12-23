@@ -20,11 +20,11 @@ flowchart TD
 
 ## Capacity, honestly
 
-Plan to ~70–80% of theoretical capacity. Account for support/BAU load, ceremonies, absences and unplanned work, using the team's *own* history, not hope.
+**My practice:** plan to ~70–80% of theoretical capacity. The Scrum Guide gives no percentage, so treat it as a starting point. Account for support/BAU load, Scrum events, absences and unplanned work, using the team's *own* history, not hope.
 
 ## Forecasting
 
-Use throughput ranges (e.g. "we finish 8–12 items 85% of the time") rather than single-number velocity.
+Use throughput ranges (for example, "we finish 8–12 items 85% of the time") rather than single-number velocity.
 
 ## Make uncertainty visible
 
@@ -36,8 +36,8 @@ Identify assumptions, technical risks and external dependencies rather than hidi
 |---|---|
 | PO assigns tasks to people | Team self-selects; PO owns *what*, team owns *how* |
 | Commitment = 120% of last sprint | Show the team's own completion history |
-| No Sprint Goal | Don't start until there is one |
-| Planning takes 4 hours | Better refinement beforehand |
+| No Sprint Goal | Keep planning until there is one. Scrum rule: the Sprint Goal must be final before Sprint Planning ends |
+| Planning a two-week Sprint takes 4 hours | Better refinement beforehand. This is my own view: the Scrum Guide allows up to 8 hours for a one-month Sprint, and usually less for shorter ones |
 
 ## What I watch out for
 
@@ -49,6 +49,6 @@ Developers understand the goal, can explain their forecast, and have enough clar
 
 ## Foundation
 
-The Scrum Guide defines Sprint Planning around why the Sprint is valuable, what can be Done, and how the work will be accomplished.
+The capacity check, pre-mortem and Fist of Five are optional practices I add. The Scrum Guide defines Sprint Planning around why the Sprint is valuable, what can be Done, and how the work will be accomplished.
 
 Template: [sprint-planning-agenda.md](../templates/sprint-planning-agenda.md)

@@ -7,7 +7,7 @@ The 12 I use most, and what each is for.
 | **Silent writing first** | Avoiding anchoring on loud voices | Everyone writes alone for 3–5 min before any discussion |
 | **1-2-4-All** (Liberating Structures) | Getting every voice in a big group | Alone, pairs, fours, whole group |
 | **Dot voting** | Fast prioritisation | 3 dots each; discuss the top 2–3 |
-| **Fist of Five** | Checking commitment | 0–5 fingers; anything ≤2 gets discussed |
+| **Fist of Five** | Checking confidence | 0–5 fingers; anything ≤2 gets discussed |
 | **Lean Coffee** | Agenda-less discussions | Topics proposed, voted, time-boxed |
 | **ROTI** | Meeting feedback | Return on Time Invested, 1–5, one line why |
 | **Parking lot** | Staying on topic | Capture off-topic items; assign follow-up |
@@ -17,7 +17,7 @@ The 12 I use most, and what each is for.
 | **5 Whys** | Root cause | Ask why until the cause is within the team's control |
 | **Working agreement check** | Resetting behaviour | Revisit the agreement when friction rises |
 
-**How I use Fist of Five:** to check commitment. Everyone shows 0 to 5 fingers, and anything at 2 or below gets discussed.
+**How I use Fist of Five:** to check confidence, for example in the Sprint Goal. Everyone shows 0 to 5 fingers, and anything at 2 or below gets discussed.
 
 ## Facilitation principles
 

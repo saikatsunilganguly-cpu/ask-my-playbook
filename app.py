@@ -10,14 +10,17 @@ Deploy: Streamlit Community Cloud, with NEBIUS_API_KEY in the app's Secrets
 
 from __future__ import annotations
 
+import hashlib
 import html
 import logging
+from pathlib import Path
 
 import streamlit as st
 
 from rag.llm import DEFAULT_MODEL, NebiusNotConfigured, answer_with_meta
 from rag.retriever import DEFAULT_TOP_K as TOP_K, Retriever
 from ui.answers import is_not_covered, section_markdown, split_citations, to_blocks
+from ui.guides import grouped, guide_markdown, load_guides, slug_for
 from ui.journey import EDGE_QUESTION, PATHS, PATHS_BY_KEY, follow_ups
 from ui.limits import MAX_PER_VISIT, MAX_QUESTION_CHARS, DailyLimit
 
@@ -30,6 +33,8 @@ st.set_page_config(
 
 REPO_URL = "https://github.com/saikatsunilganguly-cpu/Scrum-Master-Playbook"
 APP_REPO_URL = "https://github.com/saikatsunilganguly-cpu/ask-my-playbook"
+LINKEDIN_URL = "https://www.linkedin.com/in/saikatsunilganguly/"
+ROOT = Path(__file__).resolve().parent
 
 SAFETY_PAGE = "when-its-bigger-than-scrum"
 
@@ -44,7 +49,7 @@ html, body, [class*="css"], .stApp {font-family:'Inter',system-ui,sans-serif;}
     radial-gradient(700px 600px at 50% 110%, rgba(236,72,153,.18), transparent 60%),
     #070B1A;
 }
-.block-container {max-width: 800px; padding-top: 2rem; padding-bottom: 6rem;}
+.block-container {max-width: 800px; padding-top: 4.5rem; padding-bottom: 6rem;}
 header[data-testid="stHeader"] {background: transparent;}
 #MainMenu, footer {visibility: hidden;}
 @keyframes amp-rise {from {opacity:0; transform:translateY(14px);} to {opacity:1; transform:none;}}
@@ -103,15 +108,21 @@ div[data-testid="stExpander"] summary, div[data-testid="stExpander"] summary p {
 div[data-testid="stChatInput"] {border-radius:20px; background:rgba(255,255,255,.06); border:1px solid rgba(167,139,250,.4);
   box-shadow:0 0 30px -8px rgba(124,58,237,.6);}
 div[data-testid="stChatInput"] textarea {color:#F8FAFC;}
-.amp-foot {text-align:center; font-size:.78rem; color:#64748B; margin-top:2.2rem;}
+.amp-foot {text-align:center; font-size:.78rem; color:#94A3B8; margin-top:2.2rem;}
 .amp-foot a {color:#67E8F9; text-decoration:none;}
 section[data-testid="stSidebar"] {background:rgba(10,14,30,.92); border-right:1px solid rgba(255,255,255,.08);}
 section[data-testid="stSidebar"] * {color:#CBD5E1;}
 section[data-testid="stSidebar"] h3 {color:#fff;}
+/* Real headings, so screen readers can navigate; Streamlit's own sizes are overridden. */
+h1.amp-title {font-size:3.1rem !important; font-weight:800 !important; padding:0 !important; margin:.9rem 0 .8rem !important;}
+h2.amp-section {font-size:.8rem !important; font-weight:600 !important; line-height:1.4 !important; padding:0 !important; margin:1.5rem 0 .6rem !important;}
+h1.amp-title a, h2.amp-section a {display:none;}
+div[data-testid="stPageLink"] a {background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.16); border-radius:12px; padding:.45rem .85rem;}
+div[data-testid="stPageLink"] a:hover {border-color:rgba(167,139,250,.8);}
 .amp-step {background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); border-radius:14px;
   padding:.8rem .95rem; margin-bottom:.65rem; font-size:.88rem; line-height:1.5;}
 .amp-step b {color:#C4B5FD;} .amp-step code {color:#67E8F9; background:transparent;}
-@media (max-width:640px) {.amp-prov {display:flex; flex-wrap:wrap; border-radius:14px; max-width:100%; gap:.15rem .45rem;} .amp-prov code {white-space:normal; overflow-wrap:anywhere;} .amp-title {font-size:2.2rem;} .amp-hero {padding:1.7rem 1.3rem;}}
+@media (max-width:640px) {.amp-prov {display:flex; flex-wrap:wrap; border-radius:14px; max-width:100%; gap:.15rem .45rem;} .amp-prov code {white-space:normal; overflow-wrap:anywhere;} h1.amp-title {font-size:2.2rem !important;} .amp-hero {padding:1.7rem 1.3rem;}}
 [class*="st-key-amp_turn_"] {scroll-margin-top:4.5rem;}
 /* Only the answer that has just arrived is revealed, a block at a time. */
 [class*="st-key-amp_in_"] {animation:amp-rise .4s ease both; animation-delay:1.5s;}
@@ -124,9 +135,21 @@ section[data-testid="stSidebar"] h3 {color:#fff;}
 NO_MOTION_CSS = "<style>* {animation:none !important; transition:none !important;}</style>"
 
 
-@st.cache_resource
-def get_retriever() -> Retriever:
+def content_version() -> str:
+    """Changes when the search code or the playbook does. Streamlit keeps cached
+    objects across a deploy, so without this new code can meet an old object."""
+    files = [ROOT / "rag" / "retriever.py", ROOT / "ui" / "guides.py", ROOT / "index" / "metadata.jsonl"]
+    return hashlib.sha256(b"".join(f.read_bytes() for f in files)).hexdigest()
+
+
+@st.cache_resource(max_entries=1)
+def get_retriever(version: str) -> Retriever:
     return Retriever()
+
+
+@st.cache_resource(max_entries=1)
+def get_guides(version: str) -> dict:
+    return load_guides(ROOT / "data" / "playbook-src")
 
 
 @st.cache_resource
@@ -162,11 +185,13 @@ def render_sources(turn: dict) -> None:
     chunks, status = turn["sources"], turn["status"]
     cited = turn["cited"] if status == "ok" else []
     if cited:
-        st.markdown('<div class="amp-section">Where this came from</div>', unsafe_allow_html=True)
+        st.markdown('<h2 class="amp-section">Where this came from</h2>', unsafe_allow_html=True)
         for c in cited:
             with st.expander(f"📄 {c.doc_title} › {c.section_heading}"):
                 st.markdown(section_markdown(c, REPO_URL))
-                st.markdown(f"[Open the full file on GitHub]({source_link(c.source_path)})")
+                slug = slug_for(c.source_path, GUIDES)
+                if slug:
+                    st.page_link(guides_page, label="Read the full guide", query_params={"guide": slug})
         return
     others = chunks
     if not others:
@@ -245,11 +270,9 @@ def answer_turn(question: str, chunks) -> dict:
             status="not_covered" if is_not_covered(body) else "ok",
             provenance=provenance_html(result.model, result.host),
         )
-    except NebiusNotConfigured as e:
-        turn["content"] = (
-            "Generation isn't configured in this session: "
-            f"{e}\n\nThe closest playbook sections are below."
-        )
+    except NebiusNotConfigured:
+        logging.getLogger("ask_my_playbook").error("NEBIUS_API_KEY is not set")
+        turn["content"] = "AI answers aren't available right now. The closest playbook sections are below."
     except Exception as e:  # API/network failure: show a clean message, never a traceback
         logging.getLogger("ask_my_playbook").exception("generation failed")
         turn["content"] = (
@@ -298,14 +321,163 @@ def start_over() -> None:
 
 
 st.markdown(CSS, unsafe_allow_html=True)
-retriever = get_retriever()
+VERSION = content_version()
+retriever = get_retriever(VERSION)
 PLAYBOOK = retriever.all_sections()
+GUIDES = get_guides(VERSION)
 
 if "history" not in st.session_state:
     st.session_state.history = []
 
-with st.sidebar:
-    st.markdown("### How this works")
+
+def ask_page() -> None:
+    pending = st.session_state.pop("pending_q", None)
+    # A docked chat box makes Streamlit open the page scrolled to the bottom, which
+    # hides the welcome. So it sits inline until there is a conversation.
+    welcome = not (st.session_state.history or pending or st.session_state.get("ask"))
+
+
+    def chat_box(where):
+        return where.chat_input("Ask a Scrum Master or Agile delivery question…", key="ask", max_chars=MAX_QUESTION_CHARS)
+
+
+    typed = None if welcome else chat_box(st)
+    question = typed or pending
+
+    if welcome:
+        st.markdown(
+            f"""
+<div class="amp-hero">
+  <div class="amp-eyebrow">Scrum Master · Agile Delivery</div>
+  <h1 class="amp-title">Ask My Playbook</h1>
+  <div class="amp-sub">Bring a real team situation. An AI reads
+  <a href="{REPO_URL}" target="_blank" rel="noopener">what I've actually written</a> and answers from
+  that alone, showing you where each answer came from. If it isn't covered, it says so.</div>
+  <div class="amp-badges">
+    <span class="amp-badge">📚 {len(PLAYBOOK)} sections</span>
+    <span class="amp-badge">🔎 Cited answers</span>
+    <span class="amp-badge">🙅 No guessing</span>
+  </div>
+</div>
+""",
+            unsafe_allow_html=True,
+        )
+        chat_box(st.container())  # its value is picked up through welcome on the next run
+        st.markdown(
+            '<div class="amp-note">Please leave out names and confidential details. Your question is sent to '
+            "an AI service, Nebius, to be answered. This app doesn't save it.</div>",
+            unsafe_allow_html=True,
+        )
+        left, right = st.columns(2)
+        left.page_link(guides_page, label="Browse the guides and templates")
+        right.page_link(about_page, label="About me and this app")
+        st.markdown('<h2 class="amp-section">Or pick somewhere to start</h2>', unsafe_allow_html=True)
+        chosen = st.pills(
+            "Topic",
+            [p.key for p in PATHS],
+            format_func=lambda k: PATHS_BY_KEY[k].label,
+            default=PATHS[0].key,
+            key="path",
+            label_visibility="collapsed",
+        )
+        path = PATHS_BY_KEY[chosen or PATHS[0].key]
+        st.markdown(f'<div class="amp-note">{esc(path.intro)}</div>', unsafe_allow_html=True)
+        cols = st.columns(2)
+        for i, prompt in enumerate(path.prompts):
+            cols[i % 2].button(
+                prompt.question, key=f"ex_{path.key}_{i}", on_click=queue_question, args=(prompt.question,)
+            )
+        st.markdown('<h2 class="amp-section">Or test the edges</h2>', unsafe_allow_html=True)
+        st.markdown(
+            '<div class="amp-note">The playbook has nothing on this one. Watch what happens.</div>',
+            unsafe_allow_html=True,
+        )
+        st.button(EDGE_QUESTION, key="edge", on_click=queue_question, args=(EDGE_QUESTION,))
+
+
+
+    def show_question(turn_no: int, text: str) -> None:
+        with st.container(key=f"amp_turn_{turn_no}"), st.chat_message("user", avatar="🙂"):
+            st.markdown(text)
+
+
+    for turn_no, turn in enumerate(st.session_state.history, 1):
+        if turn["role"] == "user":
+            show_question(turn_no, turn["content"])
+        else:
+            with st.chat_message("assistant", avatar="📘"):
+                render_answer(turn)
+
+    if question:
+        st.session_state.history.append({"role": "user", "content": question})
+        turn_no = len(st.session_state.history)
+        show_question(turn_no, question)
+        show_question_first(turn_no)
+
+        with st.chat_message("assistant", avatar="📘"):
+            progress = st.empty()
+            with progress.container():
+                chunks = retriever.search(question, top_k=TOP_K)
+                with st.spinner(f"Reading the playbook's {len(PLAYBOOK)} sections and writing an answer…"):
+                    turn = answer_turn(question, chunks)
+            progress.empty()
+            st.session_state.history.append(turn)
+            render_answer(turn, fresh=True)
+        show_question_first(turn_no)
+
+    history = st.session_state.history
+    if history and history[-1]["role"] == "user":
+        # A click while an answer was being written stops that run. Ask before spending another call.
+        st.caption("That answer was interrupted.")
+        st.button("Ask it again", on_click=retry_last, key="resume")
+    elif history:
+        last = history[-1]
+        if last["status"] == "error":
+            st.button("Try again", on_click=retry_last, key="retry")
+        asked = {t["content"] for t in history if t["role"] == "user"}
+        used = last["cited"] or last["sources"]
+        suggestions = follow_ups([c.source_path for c in used], asked, covered=last["status"] != "not_covered")
+        # Don't offer "Keep exploring" after a safety answer, or when no answers are left.
+        safety_only = last["cited"] and all(SAFETY_PAGE in c.source_path for c in last["cited"])
+        if suggestions and last["status"] != "limited" and not safety_only:
+            st.markdown('<h2 class="amp-section">Keep exploring</h2>', unsafe_allow_html=True)
+            for i, q in enumerate(suggestions):
+                st.button(q, key=f"next_{len(history)}_{i}", on_click=queue_question, args=(q,))
+    if history:
+        st.button("↺ Start over", on_click=start_over, key="reset")
+
+
+def guides_page_body() -> None:
+    guide = GUIDES.get(st.query_params.get("guide", ""))
+    if guide:
+        st.page_link(guides_page, label="← All guides")
+        st.markdown(f'<h1 class="amp-title">{esc(guide.title)}</h1>', unsafe_allow_html=True)
+        st.markdown(guide_markdown(guide, GUIDES, REPO_URL))
+        st.markdown(f"[See this guide on GitHub]({source_link(guide.source_path)})")
+        return
+    st.markdown('<h1 class="amp-title">Guides and templates</h1>', unsafe_allow_html=True)
+    if "guide" in st.query_params:
+        st.info("I couldn't find that guide. Here's everything in the playbook.")
+    for label, items in grouped(GUIDES):
+        st.markdown(f'<h2 class="amp-section">{esc(label)}</h2>', unsafe_allow_html=True)
+        cols = st.columns(2)
+        for i, g in enumerate(items):
+            cols[i % 2].page_link(guides_page, label=g.title, query_params={"guide": g.slug})
+
+
+def about_page_body() -> None:
+    st.markdown('<h1 class="amp-title">About</h1>', unsafe_allow_html=True)
+    st.markdown(
+        f"""I'm Saikat Ganguly, or Sai. I work in Agile delivery, and my background covers banking,
+retirement and wealth, and eCommerce. I hold PMP, PMI-ACP, CSP-SM and SAFe RTE certifications.
+
+This playbook is how I work: people first, then process, then outcomes for stakeholders.
+Start with 5-3-5, my own limit on how much I talk in a one-to-one.
+
+[Connect with me on LinkedIn]({LINKEDIN_URL})"""
+    )
+    st.page_link(guides_page, label="Read about 5-3-5", query_params={"guide": "5-3-5-relationship-framework"})
+    st.markdown('<h2 class="amp-section">How this app works</h2>', unsafe_allow_html=True)
     st.markdown(
         f'<div class="amp-step"><b>1 · The whole playbook.</b> Your question goes to a model on '
         f"<b>Nebius Token Factory</b> (<code>{esc(DEFAULT_MODEL)}</code>) with all "
@@ -317,127 +489,24 @@ with st.sidebar:
         f"it says so instead of improvising from general Agile knowledge.</div>",
         unsafe_allow_html=True,
     )
-    st.markdown(f"[Scrum-Master-Playbook (the source)]({REPO_URL})  \n[This app's code]({APP_REPO_URL})")
+    st.markdown(f"[The playbook on GitHub]({REPO_URL})  \n[This app's code]({APP_REPO_URL})")
 
-_, right = st.columns([3, 1])
-with right:
-    motion = st.toggle("Animations", value=True, key="motion")
-if not motion:
+
+ask_nav = st.Page(ask_page, title="Ask", default=True)
+guides_page = st.Page(guides_page_body, title="Guides", url_path="guides")
+about_page = st.Page(about_page_body, title="About", url_path="about")
+page = st.navigation([ask_nav, guides_page, about_page], position="top")
+if not st.session_state.get("motion", True):
     st.markdown(NO_MOTION_CSS, unsafe_allow_html=True)
-pending = st.session_state.pop("pending_q", None)
-# A docked chat box makes Streamlit open the page scrolled to the bottom, which
-# hides the welcome. So it sits inline until there is a conversation.
-welcome = not (st.session_state.history or pending or st.session_state.get("ask"))
+page.run()
 
-
-def chat_box(where):
-    return where.chat_input("Ask a Scrum Master or Agile delivery question…", key="ask", max_chars=MAX_QUESTION_CHARS)
-
-
-typed = None if welcome else chat_box(st)
-question = typed or pending
-
-if welcome:
-    st.markdown(
-        f"""
-<div class="amp-hero">
-  <div class="amp-eyebrow">Scrum Master · Agile Delivery</div>
-  <div class="amp-title">Ask My Playbook</div>
-  <div class="amp-sub">Bring a real team situation. An AI reads
-  <a href="{REPO_URL}" target="_blank" rel="noopener">what I've actually written</a> and answers from
-  that alone, showing you where each answer came from. If it isn't covered, it says so.</div>
-  <div class="amp-badges">
-    <span class="amp-badge">📚 {len(PLAYBOOK)} sections</span>
-    <span class="amp-badge">🔎 Cited answers</span>
-    <span class="amp-badge">🙅 No guessing</span>
-  </div>
-</div>
-""",
-        unsafe_allow_html=True,
-    )
-    chat_box(st.container())  # its value is picked up through welcome on the next run
-    st.markdown(
-        '<div class="amp-note">Please leave out names and confidential details. Your question is sent to '
-        "an AI service, Nebius, to be answered. This app doesn't save it.</div>",
-        unsafe_allow_html=True,
-    )
-    st.markdown('<div class="amp-section">Or pick somewhere to start</div>', unsafe_allow_html=True)
-    chosen = st.pills(
-        "Topic",
-        [p.key for p in PATHS],
-        format_func=lambda k: PATHS_BY_KEY[k].label,
-        default=PATHS[0].key,
-        key="path",
-        label_visibility="collapsed",
-    )
-    path = PATHS_BY_KEY[chosen or PATHS[0].key]
-    st.markdown(f'<div class="amp-note">{esc(path.intro)}</div>', unsafe_allow_html=True)
-    cols = st.columns(2)
-    for i, prompt in enumerate(path.prompts):
-        cols[i % 2].button(
-            prompt.question, key=f"ex_{path.key}_{i}", on_click=queue_question, args=(prompt.question,)
-        )
-    st.markdown('<div class="amp-section">Or test the edges</div>', unsafe_allow_html=True)
-    st.markdown(
-        '<div class="amp-note">The playbook has nothing on this one. Watch what happens.</div>',
-        unsafe_allow_html=True,
-    )
-    st.button(EDGE_QUESTION, key="edge", on_click=queue_question, args=(EDGE_QUESTION,))
-
-
-
-def show_question(turn_no: int, text: str) -> None:
-    with st.container(key=f"amp_turn_{turn_no}"), st.chat_message("user", avatar="🙂"):
-        st.markdown(text)
-
-
-for turn_no, turn in enumerate(st.session_state.history, 1):
-    if turn["role"] == "user":
-        show_question(turn_no, turn["content"])
-    else:
-        with st.chat_message("assistant", avatar="📘"):
-            render_answer(turn)
-
-if question:
-    st.session_state.history.append({"role": "user", "content": question})
-    turn_no = len(st.session_state.history)
-    show_question(turn_no, question)
-    show_question_first(turn_no)
-
-    with st.chat_message("assistant", avatar="📘"):
-        progress = st.empty()
-        with progress.container():
-            chunks = retriever.search(question, top_k=TOP_K)
-            with st.spinner(f"Reading the playbook's {len(PLAYBOOK)} sections and writing an answer…"):
-                turn = answer_turn(question, chunks)
-        progress.empty()
-        st.session_state.history.append(turn)
-        render_answer(turn, fresh=True)
-    show_question_first(turn_no)
-
-history = st.session_state.history
-if history and history[-1]["role"] == "user":
-    # A click while an answer was being written stops that run. Ask before spending another call.
-    st.caption("That answer was interrupted.")
-    st.button("Ask it again", on_click=retry_last, key="resume")
-elif history:
-    last = history[-1]
-    if last["status"] == "error":
-        st.button("Try again", on_click=retry_last, key="retry")
-    asked = {t["content"] for t in history if t["role"] == "user"}
-    used = last["cited"] or last["sources"]
-    suggestions = follow_ups([c.source_path for c in used], asked, covered=last["status"] != "not_covered")
-    # Don't offer "Keep exploring" after a safety answer, or when no answers are left.
-    safety_only = last["cited"] and all(SAFETY_PAGE in c.source_path for c in last["cited"])
-    if suggestions and last["status"] != "limited" and not safety_only:
-        st.markdown('<div class="amp-section">Keep exploring</div>', unsafe_allow_html=True)
-        for i, q in enumerate(suggestions):
-            st.button(q, key=f"next_{len(history)}_{i}", on_click=queue_question, args=(q,))
-if history:
-    st.button("↺ Start over", on_click=start_over, key="reset")
-
+note = (
+    "Written by AI from the playbook only, and it can still paraphrase loosely. Check the cited sources. · "
+    if page is ask_nav else ""
+)
 st.markdown(
-    f'<div class="amp-foot">Written by AI from the playbook only, and it can still paraphrase loosely. '
-    f'Check the cited sources. · <a href="{APP_REPO_URL}" target="_blank" rel="noopener">View the code</a></div>',
+    f'<div class="amp-foot">{note}<a href="{APP_REPO_URL}" target="_blank" rel="noopener">View the code</a></div>',
     unsafe_allow_html=True,
 )
+_, middle, _ = st.columns([2, 1, 2])
+middle.toggle("Animations", value=True, key="motion")

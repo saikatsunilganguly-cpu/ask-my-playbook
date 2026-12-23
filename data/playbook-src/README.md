@@ -8,7 +8,7 @@
 
 ## My operating philosophy
 
-Scrum gives us **3-5-3**: 3 accountabilities, 5 events, 3 artifacts. It's a good structure. But structure alone doesn't build a team. Teams that stay high-performing do it through trust.
+Scrum is often summarised as **3-5-3**: 3 accountabilities, 5 events, 3 artifacts. It's a good structure. But structure alone doesn't build a team. Teams that stay high-performing do it through trust.
 
 So I pair it with my own counterweight: **5-3-5**. It is the most *I* talk in a one-to-one (5 minutes on the person, 3 on the work, 5 on help), because the Scrum Master and Agile Delivery role is mostly listening: roughly 90% of my working week, by my own rule of thumb.
 
@@ -38,6 +38,7 @@ How I run the Scrum events, and the principles behind them: **[My Leadership Pri
 | 10 | [Daily Scrum](practices/10-daily-scrum.md) | A conversation between Developers, not a status report |
 | 11 | [Backlog Refinement](practices/11-backlog-refinement.md) | Shared understanding, smaller slices, story mapping |
 | 12 | [When It's Bigger Than Scrum](practices/12-when-its-bigger-than-scrum.md) | Safety, harassment and health: getting the right help |
+| 13 | [Scrum Essentials](practices/13-scrum-essentials.md) | What the Scrum Guide requires, and what's my own practice |
 
 ## Templates
 

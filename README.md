@@ -15,7 +15,7 @@
 
 **Why it matters for hiring managers:** it shows how I run delivery (practices, templates, frameworks) and that I can ship and verify a working AI-assisted tool, with usage limits, tests and answers you can check against the source.
 
-**Stack:** Python · Streamlit · Nebius Token Factory (`zai-org/GLM-5.4`, EU endpoint) reading all 97 playbook sections · checked citations · local TF-IDF search as the fallback.
+**Stack:** Python · Streamlit · Nebius Token Factory (`zai-org/GLM-5.4`, EU endpoint) reading all 104 playbook sections · checked citations · local TF-IDF search as the fallback.
 
 A grounded chatbot over my own [Scrum-Master-Playbook](https://github.com/saikatsunilganguly-cpu/Scrum-Master-Playbook) — ask it a Scrum Master / Agile delivery question and it answers **only from what I've actually written**, citing the exact section, rather than blending in generic Agile advice from the internet.
 
@@ -28,7 +28,7 @@ A written playbook is static — useful once, then it sits in a repo. This turns
 ## How it works
 
 ```
-question + all 97 playbook sections
+question + all 104 playbook sections
    │
    ▼
 One Nebius Token Factory call      told to answer only from the playbook, cite the
@@ -67,14 +67,15 @@ rag/
   prompts.py            the "answer only from context" system prompt
   llm.py                Nebius Token Factory call (OpenAI-compatible API)
 scripts/build_index.py  rebuilds /index from data/playbook-src
-scripts/check_answers.py  asks the real model 18 plainly worded questions (costs money)
+scripts/check_answers.py  asks the real model 21 plainly worded questions (costs money)
 index/                  prebuilt index, committed — works out of the box
-app.py                  Streamlit chat UI
+app.py                  Streamlit UI: Ask, Guides and About pages
 ui/journey.py           topic paths and follow-up questions (questions only, no answers)
+ui/guides.py            the guides as browsable pages, read from the same markdown
 ui/limits.py            question, visit and daily limits
 ui/answers.py           citation, refusal and formatting helpers
 cli.py                  terminal chat, no UI dependency
-tests/                  53 tests: chunking, retrieval, LLM call, suggestions, citations and the app itself (headless, model mocked)
+tests/                  57 tests: chunking, retrieval, LLM call, suggestions, citations and the app itself (headless, model mocked)
 docs/demo.png           screenshot of the live app
 ```
 

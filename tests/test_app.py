@@ -13,6 +13,7 @@ from rag.chunking import chunk_repo
 from rag.llm import DEFAULT_MODEL, Answer
 from rag.prompts import SYSTEM_PROMPT
 from rag.retriever import DEFAULT_TOP_K, Retriever
+from ui.guides import grouped, guide_markdown, load_guides
 from ui.journey import EDGE_QUESTION, PATHS
 from ui.limits import MAX_PER_VISIT, MAX_QUESTION_CHARS, DailyLimit
 
@@ -37,11 +38,11 @@ def text_of(at):
 
 
 class TestArchitectureInvariants(unittest.TestCase):
-    def test_index_is_the_97_section_chunking_of_the_vendored_playbook(self):
+    def test_index_is_the_104_section_chunking_of_the_vendored_playbook(self):
         lines = (ROOT / "index" / "metadata.jsonl").read_text().splitlines()
         indexed = [json.loads(line) for line in lines]
         fresh = [c.as_dict() for c in chunk_repo(ROOT / "data" / "playbook-src")]
-        self.assertEqual(len(indexed), 97)
+        self.assertEqual(len(indexed), 104)
         self.assertEqual(indexed, fresh)
 
     def test_local_tfidf_and_the_same_model(self):
@@ -153,6 +154,38 @@ class TestApp(unittest.TestCase):
             at.chat_input[0].set_value(RETRO).run()
             at.button(key="reset").click().run()
         self.assertEqual(at.session_state["history"], [])
+
+
+class TestGuides(unittest.TestCase):
+    def setUp(self):
+        self.root = ROOT / "data" / "playbook-src"
+        self.guides = load_guides(self.root)
+
+    def test_every_guide_and_template_is_browsable(self):
+        files = [p for f in ("practices", "frameworks", "templates") for p in (self.root / f).glob("*.md")]
+        self.assertEqual(len(self.guides), len(files))
+        listed = [g for _, items in grouped(self.guides) for g in items]
+        self.assertEqual(len(listed), len(files))
+        self.assertNotIn("More", [label for label, _ in grouped(self.guides)])
+
+    def test_links_between_guides_stay_in_the_app(self):
+        for guide in self.guides.values():
+            text = guide_markdown(guide, self.guides, "https://example.test/repo")
+            self.assertNotIn("```mermaid", text)
+            for target in re.findall(r"\]\(([^)]+)\)", text):
+                self.assertRegex(target, r"^(https?://|/guides\?guide=|#)")
+                if target.startswith("/guides"):
+                    self.assertIn(target.split("=")[1], self.guides)
+
+    def test_interview_answers_never_reach_the_model_or_the_guides(self):
+        self.assertTrue((self.root / "interview").is_dir())
+        self.assertFalse([m for m in Retriever().metadata if "interview" in m["source_path"]])
+        self.assertFalse([g for g in self.guides.values() if "interview" in g.source_path])
+
+    def test_home_page_has_one_h1_and_no_sidebar(self):
+        at = app().run()
+        self.assertEqual(text_of(at).count("<h1"), 1)
+        self.assertEqual(len(at.sidebar), 0)
 
 
 class TestDailyLimit(unittest.TestCase):

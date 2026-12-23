@@ -2,9 +2,10 @@
 
 ## Days 1–30: Listen and learn
 - 5-3-5 one-to-ones with every team member, PO, manager and key stakeholders
-- Observe every event; change nothing yet
+- Observe every event. For the first three weeks, don't change how the team works
 - Pull 3–6 months of flow data (cycle time, throughput, WIP, ageing)
 - Map the value stream from idea to production; find the biggest queue
+- Week 4: the team picks one small improvement, and I remove one impediment they've been living with
 - **Output:** "What I heard" summary (anonymised themes plus data) shared with the team
 
 ## Days 31–60: Focus and first wins

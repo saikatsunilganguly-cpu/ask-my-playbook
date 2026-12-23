@@ -6,7 +6,7 @@ scikit-learn>=1.4
 openai>=1.40
 
 # UI
-streamlit>=1.55  # oldest version checked against tests/test_app.py
+streamlit~=1.69.0  # pinned: the styling depends on Streamlit's own page structure
 
 # Optional: only needed if you switch EMBEDDING_BACKEND=minilm in
 # scripts/build_index.py (see README). Not required for the default

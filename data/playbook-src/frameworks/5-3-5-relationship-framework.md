@@ -33,7 +33,7 @@ Read it this way and the three numbers stop being an agenda and become a discipl
 
 ## Why it exists
 
-Scrum's **3-5-3** (3 accountabilities, 5 events, 3 artifacts) defines how the work is structured. In practice I saw a gap: Scrum Masters and managers ran one-to-ones as status updates, and mostly talked. Status already lives on the board. The one-to-one is the only space designed for the *person*, and a person only opens up when someone listens.
+Scrum is often summarised as **3-5-3** (3 accountabilities, 5 events, 3 artifacts), which describes how the work is structured. The numbers come from the Scrum Guide; the nickname doesn't. In practice I saw a gap: Scrum Masters and managers ran one-to-ones as status updates, and mostly talked. Status already lives on the board. The one-to-one is the only space designed for the *person*, and a person only opens up when someone listens.
 
 5-3-5 deliberately inverts the usual ratio. **Work gets the smallest share of what I say**, because the work has every other meeting, and **the person gets the largest share of the room**, because they are the one talking.
 
@@ -43,9 +43,9 @@ The numbers are a ratio of *my talking*, not a stopwatch on the meeting. The pri
 
 | Objection | Answer |
 |---|---|
-| **"5-3-5 vs 3-5-3 is just wordplay."** | Yes, the name is a deliberate nod. Scrum's 3-5-3 counts roles, events and artifacts; 5-3-5 counts minutes of my talking. The point isn't the maths: Scrum gives you the structure of the work, and 5-3-5 protects the relationships that make the structure work. |
+| **"5-3-5 vs 3-5-3 is just wordplay."** | Yes, the name is a deliberate nod. Scrum's 3-5-3 counts accountabilities, events and artifacts; 5-3-5 counts minutes of my talking. The point isn't the maths: Scrum gives you the structure of the work, and 5-3-5 protects the relationships that make the structure work. |
 | **"Only 13 minutes? That's a short one-to-one."** | It isn't the length of the meeting. It's the most *I* speak. Book 30 minutes or whatever the person needs; if I'm using my full 13, they're probably getting less than they should. |
-| **"Only 3 minutes on the work?"** | The work already gets hours every week in stand-ups, planning, refinement and reviews, and the board shows status. My 3 are a check, not a report. If something serious comes up, we book a separate working session. |
+| **"Only 3 minutes on the work?"** | The work already gets hours every week in Daily Scrums, planning, refinement and reviews, and the board shows status. My 3 are a check, not a report. If something serious comes up, we book a separate working session. |
 | **"Isn't the help part about work anyway?"** | Often, yes. The difference is who it serves. The 3 is about what the *work* needs. The final 5 is about what the *person* needs from me to do it, and it ends with a commitment from me. |
 | **"Fixed minutes are rigid."** | They're a ceiling on me, not a rule for them. If someone is having a hard week, I speak *less* and listen longer. What doesn't change is the order when I do speak. |
 | **"Where does coaching and advice fit?"** | Mostly outside it. My default in the first 5 is to listen and ask, not to fix. Advice is a last resort, offered once they've finished, and it counts against my minutes. |
@@ -69,7 +69,7 @@ If 90% of the job is listening, it has to be a skill I practise, not a pause bet
 
 | Field | What it says | Where 5-3-5 does it |
 |---|---|---|
-| **Psychological safety** (Amy Edmondson; Google's Project Aristotle, 2015) | In [Google's study of 180 of its own teams](https://rework.withgoogle.com/intl/en/guides/understand-team-effectiveness), psychological safety, "a shared belief the team is safe for interpersonal risk-taking", came first among the things that mattered. Seniority and individual performance weren't significantly connected to effectiveness there. Google cautions that this may not hold elsewhere. | The first 5 is a weekly, private safety deposit, and listening is how it's paid. Asking about the person before the work, then actually hearing the answer, signals that this relationship doesn't depend on this sprint's numbers: the condition Edmondson says has to exist before someone will admit a mistake or ask for help. |
+| **Psychological safety** (Amy Edmondson; Google's Project Aristotle, 2015) | In [Google's study of 180 of its own teams](https://rework.withgoogle.com/intl/en/guides/understand-team-effectiveness), psychological safety, "a shared belief the team is safe for interpersonal risk-taking", came first among the things that mattered. Seniority and individual performance weren't significantly connected to effectiveness there. Google cautions that this may not hold elsewhere. | The first 5 is a regular, private safety deposit, and listening is how it's paid. Asking about the person before the work, then actually hearing the answer, signals that this relationship doesn't depend on this sprint's numbers: the condition Edmondson says has to exist before someone will admit a mistake or ask for help. |
 | **Listening and attention** (Carl Rogers & Richard Farson, *Active Listening*, 1957; Nancy Kline, *Time to Think*, 1999) | Rogers and Farson describe listening as understanding the speaker's own point of view and reflecting it back, not evaluating or advising. Kline argues the quality of someone's thinking depends on the quality of the attention they're given. | My speaking cap is the structural version of this: by limiting my own airtime I leave the room for their thinking, and the "say it back" habit is Rogers and Farson's reflection in practice. |
 | **Emotional intelligence** (Daniel Goleman) | EI breaks into self-awareness, self-management, social awareness and relationship management: reading what's underneath what someone says, then acting on it. | Listening is the social-awareness half; the final 5 is the relationship-management half. Hearing what's under "I'm fine," then turning it into a concrete offer of help, every time, instead of leaving it to whether I happen to notice. |
 | **Engagement & retention** (Gallup Q12; Self-Determination Theory, Deci & Ryan) | Gallup's Q12 engagement survey asks whether someone at work cares about you as a person and whether your opinions count. SDT says sustained engagement needs autonomy, competence and relatedness. Pay still matters: in [Gallup's study of people who had left a job](https://www.gallup.com/workplace/646538/employee-turnover-preventable-often-ignored.aspx), pay and benefits was the most common answer to what would have kept them (30%). More positive personal interactions with their manager came to 21%, and 45% said no leader had talked with them about how the job was going in their last three months. | The first 5 builds relatedness directly, and being listened to is what "my opinions count" feels like. The final 5, "what skill do you want to grow," "what can I take off your plate", protects their autonomy and competence on a recurring basis, not as an annual review line. |
@@ -86,7 +86,7 @@ This shows up in numbers a delivery leader has to own, not just in a nicer one-t
 
 **Turnover is expensive, and it scales with seniority.** [Gallup estimates](https://www.gallup.com/workplace/646538/employee-turnover-preventable-often-ignored.aspx) replacing a frontline employee costs around 40% of their salary, a technical professional around 80%, and a manager or leader around 200%. A team that loses one senior engineer mid-program doesn't just lose a seat; it loses sprint velocity and institutional context for months. I can't fix pay in a one-to-one, and I can't promise 5-3-5 keeps anyone. What I can do is make sure nobody leaves because no one asked. That costs me at most 13 minutes of talking.
 
-**Hidden risk is the risk that bites you.** A sprint that looks green on the board because nobody felt safe raising the real blocker in stand-up is a sprint that's lying to you. When people feel safe, I expect to hear about problems earlier, in a private 1:1 if nowhere else. Then a risk can reach the Sprint Review or the stakeholder update as something managed, instead of landing as a surprise two sprints later. Listening is how that risk actually reaches me in the first place.
+**Hidden risk is the risk that bites you.** A sprint that looks green on the board because nobody felt safe raising the real blocker in the Daily Scrum is a sprint that's lying to you. When people feel safe, I expect to hear about problems earlier, in a private 1:1 if nowhere else. Then a risk can reach the Sprint Review or the stakeholder update as something managed, instead of landing as a surprise two sprints later. Listening is how that risk actually reaches me in the first place.
 
 **Stable teams forecast better.** Unplanned absence, disengagement and people leaving mid-project all make delivery harder to predict. So do technical problems, and I don't claim one matters more. I'd expect a settled team to be easier to forecast.
 
@@ -120,7 +120,7 @@ Each part is a budget for what *I* say. Their talking fills everything around it
 **Rule:** three minutes of me is enough. If it needs more, book a separate working session.
 
 ### Final 5: The Help
-**Purpose:** turn the conversation into service. The Scrum Master is a servant-leader, so prove it.
+**Purpose:** turn the conversation into service. The Scrum Guide calls Scrum Masters true leaders who serve. This is where I prove it.
 
 **My talking (up to 5 minutes):** specific offers, then my commitment, said back clearly so they can hold me to it.
 
@@ -132,6 +132,8 @@ Each part is a budget for what *I* say. Their talking fills everything around it
 **Rule:** leave with at least **one commitment from you**, with a date, written down. Then deliver it before the next 1:1.
 
 ## Adapting it
+
+I aim for a one-to-one every one to two weeks.
 
 - **Hard week or bad news:** my talking drops towards zero. The first 5 becomes their 25 minutes and I just listen. The work waits.
 - **New joiner:** more questions, fewer offers. I'm learning who they are; I haven't earned advice yet.
@@ -181,18 +183,7 @@ I don't track these as scores. I look for the pattern, and I talk less when it s
 
 - **Team level:** open retros with a human check-in (5), keep the work focused (3), end with "what does the team need from me / leadership?" (5). In all three, the team talks and I listen first.
 - **Stakeholders:** understand their pressures (5), the delivery update (3), what they need from the team to succeed (5).
-- **Leaders I coach:** the same rhythm, and the same restraint, models servant leadership for managers who've only seen status meetings.
-
-## How I describe it in an interview
-
-**One line:**
-> "My job is mostly listening. 5-3-5 is how I spend the small part where I speak: the person first, the work briefly, and then doing something for them."
-
-**30 seconds:**
-> "Scrum gives teams 3-5-3: three accountabilities, five events, three artifacts. I balance that with my own 5-3-5 for one-to-ones. It's not an agenda; it's a cap on how much *I* talk: five minutes on the person, three on the work, five on how I can help. The rest is them talking and me listening, because a Scrum Master's job is something like 90% listening. The work already has every other meeting. The one-to-one is where trust gets built, and trust is what makes retros honest and problems surface early."
-
-**2 minutes (with the "why"):**
-> "Scrum gives teams 3-5-3: three accountabilities, five events, three artifacts. It's a good structure for the work. What it doesn't do is guarantee trust, and I've come to see trust as what everything else depends on. Google's Project Aristotle looked at 180 of its own teams and found psychological safety, feeling safe to take a risk in front of your team, mattered most, and that how a team worked together mattered more than who was on it. So I built 5-3-5 as the counterweight. The important bit is that it's not a meeting agenda; it's a limit on how much I talk. In my working week I'm listening roughly 90% of the time, so 5-3-5 governs the other 10%: five minutes on the person, three on the work, five on how I can help them. The first five is a weekly safety deposit; mostly I'm asking and listening, telling someone with my attention that this relationship isn't contingent on this sprint's output. The last five is where emotional intelligence turns into action instead of just empathy: I'm not just hearing what they need, I'm committing to do something about it. And there's a retention angle too: when Gallup asked people who had left a job what would have kept them, pay was the most common answer, but nearly half said no leader had talked with them about how things were going in their last three months. I can't fix pay in a one-to-one. I can make sure someone asked. Agile already gives us the conditions for this: short cycles, self-organizing teams, trust the people doing the work. Scrum gives us the events. 5-3-5 is the discipline that makes sure, underneath all of that, there's still a person in the room, and that I'm the one listening."
+- **Leaders I coach:** the same rhythm, and the same restraint, models leadership that serves for managers who've only seen status meetings.
 
 ## Template
 

@@ -17,10 +17,10 @@ Trust is the precondition for everything else in this playbook. Without it, retr
 
 | Week | Focus | Actions |
 |---|---|---|
-| 1 | Listen | 5-3-5 one-to-one with every team member, the PO and key stakeholders. Observe events; change nothing. |
+| 1 | Listen | 5-3-5 one-to-one with every team member, the PO and key stakeholders. Observe events. I don't change how the team works yet. |
 | 2 | Understand the system | Map the workflow; pull 3–6 months of flow data; find the biggest queue |
 | 3 | Reflect back | Share what I heard and the data. Themes only, and only when they can't point to one person; if they could, I ask that person first. Ask: "Does this match your experience?" |
-| 4 | First small win | Team picks one improvement. I remove one impediment they've been living with. |
+| 4 | First small win | The team picks one improvement, so the first change is theirs. I remove one impediment they've been living with. |
 
 ## Trust-building behaviours
 

@@ -1,5 +1,7 @@
 # Stakeholder Map & Communication Plan
 
+*An example of a filled-in map. Replace every entry with your own.*
+
 | Stakeholder (role) | Power | Interest | What they care about | Their pressure this quarter | Channel | Cadence | Owner |
 |---|---|---|---|---|---|---|---|
 | Business sponsor | High | High | Outcome, cost, date | Board commitments | 1:1 + Sprint Review | Bi-weekly | Scrum Master + PO |
