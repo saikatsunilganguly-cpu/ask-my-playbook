@@ -245,10 +245,11 @@ def answer_turn(question: str, chunks) -> dict:
             status="not_covered" if is_not_covered(body) else "ok",
             provenance=provenance_html(result.model, result.host),
         )
-    except NebiusNotConfigured as e:
+    except NebiusNotConfigured as e:  # setup detail belongs in the log, not on the page
+        logging.getLogger("ask_my_playbook").error("%s", e)
         turn["content"] = (
-            "Generation isn't configured in this session: "
-            f"{e}\n\nThe closest playbook sections are below."
+            "I can't write an answer right now, but these are the closest parts of my playbook. "
+            "Open one to read it in full."
         )
     except Exception as e:  # API/network failure: show a clean message, never a traceback
         logging.getLogger("ask_my_playbook").exception("generation failed")

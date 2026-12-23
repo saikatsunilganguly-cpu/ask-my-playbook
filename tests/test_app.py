@@ -2,6 +2,7 @@
 checks on the architecture the app promises. No network, no API key."""
 
 import json
+import os
 import re
 import unittest
 from pathlib import Path
@@ -146,6 +147,16 @@ class TestApp(unittest.TestCase):
             at.chat_input[0].set_value("help").run()
         self.assertEqual(len(at.session_state["history"][-1]["cited"]), 1)
         self.assertNotIn("Keep exploring", text_of(at))
+
+    def test_missing_key_never_shows_setup_instructions(self):
+        with patch.dict("os.environ"):
+            os.environ.pop("NEBIUS_API_KEY", None)
+            at = app().run()
+            at.chat_input[0].set_value(RETRO).run()
+        self.assertFalse(at.exception)
+        self.assertIn("closest parts of my playbook", text_of(at))
+        self.assertNotIn("API_KEY", text_of(at))
+        self.assertEqual(len(at.expander), 1)
 
     def test_start_over_clears_the_conversation(self):
         with patch("rag.llm.answer_with_meta", side_effect=grounded):

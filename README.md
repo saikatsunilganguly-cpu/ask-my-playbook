@@ -74,7 +74,7 @@ ui/journey.py           topic paths and follow-up questions (questions only, no 
 ui/limits.py            question, visit and daily limits
 ui/answers.py           citation, refusal and formatting helpers
 cli.py                  terminal chat, no UI dependency
-tests/                  53 tests: chunking, retrieval, LLM call, suggestions, citations and the app itself (headless, model mocked)
+tests/                  54 tests: chunking, retrieval, LLM call, suggestions, citations and the app itself (headless, model mocked)
 docs/demo.png           screenshot of the live app
 ```
 
