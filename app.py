@@ -282,6 +282,11 @@ def answer_turn(question: str, chunks) -> dict:
     return turn
 
 
+WAITING_CSS = """<style>
+[data-testid="stElementContainer"][data-stale="true"], [data-testid="stLayoutWrapper"]:has(> [data-stale="true"]) {display:none !important;}
+</style>"""
+
+
 def show_question_first(turn_no: int) -> None:
     """Streamlit scrolls to the end of a new answer, which on a phone hides its
     start. Bring the question back to the top, unless the reader is scrolling."""
@@ -417,8 +422,11 @@ def ask_page() -> None:
         with st.chat_message("assistant", avatar="📘"):
             progress = st.empty()
             with progress.container():
+                # Streamlit leaves the welcome screen on the page, faded, until the answer
+                # arrives, which can hide this message. Take it away while we wait.
+                st.markdown(WAITING_CSS, unsafe_allow_html=True)
                 chunks = retriever.search(question, top_k=TOP_K)
-                with st.spinner(f"Reading the playbook's {len(PLAYBOOK)} sections and writing an answer…"):
+                with st.spinner(f"Reading the playbook's {len(PLAYBOOK)} sections and writing an answer. This usually takes 10 to 20 seconds…"):
                     turn = answer_turn(question, chunks)
             progress.empty()
             st.session_state.history.append(turn)
