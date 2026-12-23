@@ -1,6 +1,6 @@
 # Psychological Safety
 
-*"A shared belief that the team is safe for interpersonal risk-taking"* (Amy Edmondson). In Google's Project Aristotle it was the strongest predictor of team effectiveness.
+*"A shared belief that the team is safe for interpersonal risk-taking"* (Amy Edmondson). In [Google's study of its own teams](https://rework.withgoogle.com/intl/en/guides/understand-team-effectiveness) (Project Aristotle), it came first among the things that mattered for team effectiveness.
 
 ## How I read it
 
@@ -35,4 +35,4 @@ Share the trend with the team, not with management as a scorecard. A drop is a c
 
 ## In regulated environments
 
-Psychological safety is a **risk control**. In banking, the incident nobody reported is the one that hurts. Teams that feel safe to escalate early produce better audit outcomes.
+Psychological safety is a **risk control**. In banking, the incident nobody reported is the one that hurts. I want people to feel safe raising a problem before an audit finds it.

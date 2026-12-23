@@ -37,6 +37,7 @@ How I run the Scrum events, and the principles behind them: **[My Leadership Pri
 | 9 | [Sprint Reviews](practices/09-sprint-review.md) | Why before tickets, team-owned demos, honest outcomes, closing the feedback loop |
 | 10 | [Daily Scrum](practices/10-daily-scrum.md) | A conversation between Developers, not a status report |
 | 11 | [Backlog Refinement](practices/11-backlog-refinement.md) | Shared understanding, smaller slices, story mapping |
+| 12 | [When It's Bigger Than Scrum](practices/12-when-its-bigger-than-scrum.md) | Safety, harassment and health: getting the right help |
 
 ## Templates
 
@@ -56,9 +57,9 @@ How I run the Scrum events, and the principles behind them: **[My Leadership Pri
 flowchart LR
     A[5-3-5: People] --> B[Trust + psychological safety]
     B --> C[Honest retros + real conflict resolution]
-    C --> D[Better flow: Agile-Metrics-Lab]
+    C --> D[Better flow]
     D --> E[Predictable delivery for stakeholders]
     E --> A
 ```
 
-Related: [AI-for-Scrum-Masters](https://github.com/saikatsunilganguly-cpu/AI-for-Scrum-Masters) · [Agile-Metrics-Lab](https://github.com/saikatsunilganguly-cpu/Agile-Metrics-Lab) · [Agile-Retrospective-Toolkit](https://github.com/saikatsunilganguly-cpu/Agile-Retrospective-Toolkit)
+Related: [AI-for-Scrum-Masters](https://github.com/saikatsunilganguly-cpu/AI-for-Scrum-Masters)

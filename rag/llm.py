@@ -26,6 +26,8 @@ NEBIUS_BASE_URL = os.environ.get(
     "NEBIUS_BASE_URL", "https://api.tokenfactory.eu-south1.nebius.com/v1/"
 )
 DEFAULT_MODEL = os.environ.get("NEBIUS_MODEL", "zai-org/GLM-5.4")
+MAX_ANSWER_TOKENS = 4000  # a ceiling on cost; includes any reasoning the model does first
+TIMEOUT_SECONDS = 60
 
 
 log = logging.getLogger("ask_my_playbook")
@@ -44,6 +46,7 @@ class Answer:
     model: str
     requested_model: str
     host: str
+    truncated: bool = False
 
 
 def _client():
@@ -56,7 +59,9 @@ def _client():
         )
     from openai import OpenAI
 
-    return OpenAI(base_url=NEBIUS_BASE_URL, api_key=api_key)
+    return OpenAI(
+        base_url=NEBIUS_BASE_URL, api_key=api_key, timeout=TIMEOUT_SECONDS, max_retries=1
+    )
 
 
 def answer_question(
@@ -91,6 +96,7 @@ def answer_with_meta(
     response = client.chat.completions.create(
         model=model,
         temperature=temperature,
+        max_tokens=MAX_ANSWER_TOKENS,
         messages=[
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": build_user_prompt(question, excerpts)},
@@ -105,4 +111,5 @@ def answer_with_meta(
         model=served,
         requested_model=model,
         host=host,
+        truncated=response.choices[0].finish_reason == "length",
     )

@@ -13,13 +13,13 @@
 
 **What to expect:** the first visit after a quiet period shows Streamlit's "wake this app" button (free hosting sleeps when idle); click it and wait ~30 seconds. Every answer ends with the sections it drew on and a line naming the model and endpoint that actually produced it.
 
-**Why it matters for hiring managers:** it shows how I run delivery (practices, templates, frameworks) and that I can ship and verify a working AI-assisted tool, with retrieval you can inspect and answers you can check against the source.
+**Why it matters for hiring managers:** it shows how I run delivery (practices, templates, frameworks) and that I can ship and verify a working AI-assisted tool, with usage limits, tests and answers you can check against the source.
 
-**Stack:** Python · Streamlit · character n-gram TF-IDF retrieval over 92 playbook sections · Nebius Token Factory (`zai-org/GLM-5.4`, EU endpoint) for grounded, cited answers.
+**Stack:** Python · Streamlit · Nebius Token Factory (`zai-org/GLM-5.4`, EU endpoint) reading all 97 playbook sections · checked citations · local TF-IDF search as the fallback.
 
-A retrieval-augmented chatbot over my own [Scrum-Master-Playbook](https://github.com/saikatsunilganguly-cpu/Scrum-Master-Playbook) — ask it a Scrum Master / Agile delivery question and it answers **only from what I've actually written**, citing the exact section, rather than blending in generic Agile advice from the internet.
+A grounded chatbot over my own [Scrum-Master-Playbook](https://github.com/saikatsunilganguly-cpu/Scrum-Master-Playbook) — ask it a Scrum Master / Agile delivery question and it answers **only from what I've actually written**, citing the exact section, rather than blending in generic Agile advice from the internet.
 
-It's a small, honest demonstration of two things at once: the delivery/people-first practice captured in the playbook, and the RAG engineering used to make that practice queryable.
+It's a small, honest demonstration of two things at once: the delivery/people-first practice captured in the playbook, and the engineering used to make that practice queryable.
 
 ## Why this exists
 
@@ -28,33 +28,32 @@ A written playbook is static — useful once, then it sits in a repo. This turns
 ## How it works
 
 ```
-question
+question + all 97 playbook sections
    │
    ▼
-┌─────────────────────┐     local, free, no API call
-│ 1. Retrieval         │     character n-gram TF-IDF over 92 section-level
-│    (rag/retriever.py)│     chunks of the playbook (rag/chunking.py splits
-└──────────┬───────────┘     every practice/template/framework by its ## headings)
-           │ top-6 matching sections
-           ▼
-┌─────────────────────┐     one Nebius Token Factory call, strictly
-│ 2. Generation        │     instructed to answer only from the retrieved
-│    (rag/llm.py)      │     text and to cite which sections it used —
-└──────────┬───────────┘     and to say "the playbook doesn't cover that"
-           │                 rather than improvise, when it doesn't
-           ▼
-     answer + citations
+One Nebius Token Factory call      told to answer only from the playbook, cite the
+(rag/llm.py, rag/prompts.py)       sections it used, and say when it isn't covered
+   │
+   ▼
+Citation check (ui/answers.py)     every citation must match a real section
+   │
+   ▼
+answer + sections you can open     no answer? a local word search shows the closest 8
 ```
 
-**Retrieval is deliberately free and local — that's a design choice, not a shortcut.** It's the part of a RAG app that runs on every keystroke and every rebuild, so `rag/embeddings.py` defaults to a scikit-learn character n-gram TF-IDF model instead of a paid embeddings API: no dependencies beyond PyPI, zero model download, zero rate limit, fully reproducible the moment someone clones the repo. Set `EMBEDDING_BACKEND=minilm` and rerun `scripts/build_index.py` to upgrade retrieval to real sentence embeddings ([sentence-transformers](https://www.sbert.net/)) — the interface is already pluggable for it, it's a one-line swap.
+**Why it reads everything.** The app used to search for six matching sections and send only those. That search matches words, not meaning, so "Two teammates keep clashing" missed the conflict guide and the app wrongly said the playbook didn't cover it. The whole playbook is about 17,000 tokens, small enough to send complete, so a search miss can no longer hide a section. The trade-off is that each question costs more. If the playbook grows several times over, search earns its place again.
 
-**Generation is the one step that costs anything**, and it's where the model has to actually reason over text rather than just match keywords — so that's where a hosted model on [Nebius Token Factory](https://tokenfactory.nebius.com) earns its keep. The system prompt (`rag/prompts.py`) is strict: answer only from the retrieved excerpts, cite the section, refuse to fill gaps from general training.
+**The local search is still here** (`rag/retriever.py`, character n-gram TF-IDF). It is free, and it shows the closest sections when there is no cited answer or the model can't be reached.
+
+**Usage limits** (`ui/limits.py`): 600 characters a question, 25 questions a visit and 300 a day, plus a cap on answer length. Change them with `MAX_QUESTIONS_PER_VISIT` and `MAX_QUESTIONS_PER_DAY`. The daily count restarts with the app and a visitor can reload the page, so set a spending limit on the Nebius account too.
 
 ## The visitor experience
 
-- **Topic paths** (retrospectives, conflict, facilitation, working agreements, 5-3-5, delivery) and follow-up suggestions. Each one is only a question sent through the pipeline above, and a test checks that it retrieves the section it is meant to.
-- **Sources you can read in place.** Sections the answer cites expand on the page; the rest of the six are listed separately.
+- **Topic paths** (retrospectives, conflict, facilitation, working agreements, 5-3-5, delivery) and follow-up suggestions. Each one is only a question sent to the model like any other, and a test checks that the section it is meant to reach exists and ranks among the closest.
+- **Sources you can read in place.** Sections the answer cites expand on the page.
 - **First-person voice, written by AI.** Answers use the playbook's own "I"; the page says they are AI-written, and the assistant will say it is not Sai if asked.
+- **Privacy.** The page asks people to leave out names and confidential details, and says the question goes to Nebius. The app doesn't store questions or write them to its log.
+- **Safety first.** If someone may be in danger, the answer leads with getting help.
 - **A gentle reveal, not fake streaming.** The complete answer arrives, then appears paragraph by paragraph over about a second. The Animations toggle or your system's reduced-motion setting turns it off.
 
 ## Project layout
@@ -64,16 +63,18 @@ data/playbook-src/     vendored copy of the Scrum-Master-Playbook markdown
 rag/
   chunking.py           splits each file into ## section-level chunks
   embeddings.py         pluggable embedding backend (tfidf default, minilm optional)
-  retriever.py          loads the prebuilt index, does the similarity search
+  retriever.py          loads the sections and does the fallback word search
   prompts.py            the "answer only from context" system prompt
   llm.py                Nebius Token Factory call (OpenAI-compatible API)
 scripts/build_index.py  rebuilds /index from data/playbook-src
+scripts/check_answers.py  asks the real model 18 plainly worded questions (costs money)
 index/                  prebuilt index, committed — works out of the box
 app.py                  Streamlit chat UI
 ui/journey.py           topic paths and follow-up questions (questions only, no answers)
+ui/limits.py            question, visit and daily limits
 ui/answers.py           citation, refusal and formatting helpers
 cli.py                  terminal chat, no UI dependency
-tests/                  46 tests: chunking, retrieval, LLM call, suggestions, citations and the app itself (headless, model mocked)
+tests/                  53 tests: chunking, retrieval, LLM call, suggestions, citations and the app itself (headless, model mocked)
 docs/demo.png           screenshot of the live app
 ```
 
@@ -84,7 +85,7 @@ git clone https://github.com/saikatsunilganguly-cpu/ask-my-playbook.git
 cd ask-my-playbook
 pip install -r requirements.txt
 
-# Retrieval works immediately — the index ships prebuilt:
+# The word search works immediately — the index ships prebuilt:
 python cli.py
 
 # Generation needs a Nebius Token Factory API key (https://tokenfactory.nebius.com):
@@ -102,7 +103,9 @@ pip install -r requirements.txt
 python -m unittest discover -s tests
 ```
 
-The same command runs in GitHub Actions on every push.
+The same command runs in GitHub Actions on every push to `main` and every pull request.
+
+Those tests use a fake model. To check real answers after changing the prompt, model or playbook, run `python scripts/check_answers.py` with your API key set. It makes 18 model calls.
 
 ## Re-syncing the playbook content
 
@@ -134,10 +137,9 @@ The demo runs on [Streamlit Community Cloud](https://streamlit.io/cloud), deploy
 ## Limitations (honest edges)
 
 - **Not a general Agile chatbot.** It only knows what is in the playbook. For something the playbook doesn't cover it should say so, and that refusal is the point.
-- **It sees six sections, not the whole playbook.** "Not covered" is judged from those, so different wording can change the result.
+- **It can still miss something.** The model reads the whole playbook, but "not covered" is its judgement, not a guarantee.
 - **No token streaming.** Citation and refusal checks need the whole answer, so the app shows what it found while the model writes.
-- **Retrieval is lexical.** Character n-gram TF-IDF matches words, not meaning. A question that shares few words with the playbook can miss: "Two teammates keep clashing" does not reach the conflict sections. `EMBEDDING_BACKEND=minilm` is the planned upgrade.
-- **Tiny evaluation.** Retrieval quality was measured on a small hand-written question set, not a benchmark. Treat the numbers as a regression guard, not a claim.
+- **Tiny evaluation.** Real answers are checked on 18 hand-written questions, which test whether it answers and cites a sensible file, not whether every sentence is right. Treat it as a regression guard, not a claim.
 - **Generation is a hosted LLM.** The prompt forbids outside knowledge, but a model can still paraphrase loosely; the cited sections are there so you can check.
 - **Free hosting sleeps** when idle, so the first request after a quiet period is slow.
 

@@ -19,6 +19,7 @@ from rag.llm import DEFAULT_MODEL, NebiusNotConfigured, answer_with_meta
 from rag.retriever import DEFAULT_TOP_K as TOP_K, Retriever
 from ui.answers import is_not_covered, section_markdown, split_citations, to_blocks
 from ui.journey import EDGE_QUESTION, PATHS, PATHS_BY_KEY, follow_ups
+from ui.limits import MAX_PER_VISIT, MAX_QUESTION_CHARS, DailyLimit
 
 st.set_page_config(
     page_title="Ask My Playbook",
@@ -29,6 +30,8 @@ st.set_page_config(
 
 REPO_URL = "https://github.com/saikatsunilganguly-cpu/Scrum-Master-Playbook"
 APP_REPO_URL = "https://github.com/saikatsunilganguly-cpu/ask-my-playbook"
+
+SAFETY_PAGE = "when-its-bigger-than-scrum"
 
 CSS = """
 <style>
@@ -109,6 +112,7 @@ section[data-testid="stSidebar"] h3 {color:#fff;}
   padding:.8rem .95rem; margin-bottom:.65rem; font-size:.88rem; line-height:1.5;}
 .amp-step b {color:#C4B5FD;} .amp-step code {color:#67E8F9; background:transparent;}
 @media (max-width:640px) {.amp-prov {display:flex; flex-wrap:wrap; border-radius:14px; max-width:100%; gap:.15rem .45rem;} .amp-prov code {white-space:normal; overflow-wrap:anywhere;} .amp-title {font-size:2.2rem;} .amp-hero {padding:1.7rem 1.3rem;}}
+[class*="st-key-amp_turn_"] {scroll-margin-top:4.5rem;}
 /* Only the answer that has just arrived is revealed, a block at a time. */
 [class*="st-key-amp_in_"] {animation:amp-rise .4s ease both; animation-delay:1.5s;}
 .st-key-amp_in_0 {animation-delay:0s;} .st-key-amp_in_1 {animation-delay:.25s;} .st-key-amp_in_2 {animation-delay:.5s;}
@@ -123,6 +127,11 @@ NO_MOTION_CSS = "<style>* {animation:none !important; transition:none !important
 @st.cache_resource
 def get_retriever() -> Retriever:
     return Retriever()
+
+
+@st.cache_resource
+def get_daily_limit() -> DailyLimit:
+    return DailyLimit()
 
 
 def source_link(source_path: str) -> str:
@@ -158,16 +167,14 @@ def render_sources(turn: dict) -> None:
             with st.expander(f"📄 {c.doc_title} › {c.section_heading}"):
                 st.markdown(section_markdown(c, REPO_URL))
                 st.markdown(f"[Open the full file on GitHub]({source_link(c.source_path)})")
-    others = [c for c in chunks if c not in cited]
+        return
+    others = chunks
     if not others:
         return
+    title = f"📚 {len(others)} closest sections by wording"
     if status == "not_covered":
-        title = f"Closest {len(others)} sections checked (not treated as an answer)"
-    elif cited:
-        title = f"Also given to the model ({len(others)})"
-    else:
-        title = f"📚 {len(others)} playbook sections matched"
-    with st.expander(title, expanded=status == "error"):
+        title += " (not treated as an answer)"
+    with st.expander(title, expanded=status in ("error", "limited")):
         source_cards(others)
 
 
@@ -198,44 +205,79 @@ def render_answer(turn: dict, fresh: bool = False) -> None:
     with slot():
         if turn["status"] == "not_covered":
             st.caption(
-                f"This is judged from the {len(turn['sources'])} closest sections. "
-                "Different wording can surface different ones."
+                f"The AI was given the whole playbook to check, all {len(PLAYBOOK)} sections. "
+                "It can still miss something, so the closest ones are below."
             )
         if turn.get("unmatched"):
-            st.caption("⚠️ A citation above doesn't match the retrieved sections. Check it against the sources.")
+            st.caption("⚠️ A citation above doesn't match a section of the playbook, so don't rely on it.")
+        if turn.get("truncated"):
+            st.caption("⚠️ This answer was cut short. Try asking something narrower.")
         if turn.get("provenance"):
             st.markdown(turn["provenance"], unsafe_allow_html=True)
         render_sources(turn)
 
 
 def answer_turn(question: str, chunks) -> dict:
-    """The single generation call for one question."""
+    """The single generation call for one question. The model gets the whole
+    playbook; `chunks` are only the closest matches to show if there's no answer."""
     turn = {"role": "assistant", "sources": chunks, "cited": [], "provenance": "", "status": "error"}
+    question = question[:MAX_QUESTION_CHARS]
+    asked = st.session_state.get("asked_count", 0)
+    if asked >= MAX_PER_VISIT or not get_daily_limit().take():
+        turn["status"] = "limited"
+        turn["content"] = (
+            "I've reached the limit on AI answers for now, which keeps this free tool affordable. "
+            f"The closest sections are below, and [the whole playbook]({REPO_URL}) is open to read."
+        )
+        return turn
+    st.session_state.asked_count = asked + 1
     try:
-        result = answer_with_meta(question, chunks)
-        body, cited, unmatched = split_citations(result.text or "", chunks)
+        result = answer_with_meta(question, PLAYBOOK)
+        body, cited, unmatched = split_citations(result.text or "", PLAYBOOK)
         if not body:
-            turn["content"] = "The model returned an empty reply. The sections that matched are below."
+            turn["content"] = "The model returned an empty reply. The closest sections are below."
             return turn
         turn.update(
             content=body,
             cited=cited,
             unmatched=unmatched,
+            truncated=result.truncated,
             status="not_covered" if is_not_covered(body) else "ok",
             provenance=provenance_html(result.model, result.host),
         )
     except NebiusNotConfigured as e:
         turn["content"] = (
             "Generation isn't configured in this session: "
-            f"{e}\n\nBut retrieval still ran, so here's what matched:"
+            f"{e}\n\nThe closest playbook sections are below."
         )
     except Exception as e:  # API/network failure: show a clean message, never a traceback
         logging.getLogger("ask_my_playbook").exception("generation failed")
         turn["content"] = (
             f"I couldn't get an answer written just now (`{type(e).__name__}`). "
-            "The search still worked, so the matching sections are below."
+            "The closest playbook sections are below."
         )
     return turn
+
+
+def show_question_first(turn_no: int) -> None:
+    """Streamlit scrolls to the end of a new answer, which on a phone hides its
+    start. Bring the question back to the top, unless the reader is scrolling."""
+    st.html(
+        f"""<script>
+(() => {{
+  let mine = true;
+  const stop = () => {{ mine = false; }};
+  ["wheel", "touchstart", "keydown"].forEach(
+    (e) => window.addEventListener(e, stop, {{once: true, passive: true}}));
+  const go = () => {{
+    const el = document.querySelector(".st-key-amp_turn_{turn_no}");
+    if (mine && el) el.scrollIntoView({{block: "start"}});
+  }};
+  [0, 150, 400, 800, 1300].forEach((ms) => setTimeout(go, ms));
+}})();
+</script>""",
+        unsafe_allow_javascript=True,
+    )
 
 
 def queue_question(q: str) -> None:
@@ -257,6 +299,7 @@ def start_over() -> None:
 
 st.markdown(CSS, unsafe_allow_html=True)
 retriever = get_retriever()
+PLAYBOOK = retriever.all_sections()
 
 if "history" not in st.session_state:
     st.session_state.history = []
@@ -264,12 +307,12 @@ if "history" not in st.session_state:
 with st.sidebar:
     st.markdown("### How this works")
     st.markdown(
-        f'<div class="amp-step"><b>1 · Retrieval.</b> Your question is matched locally '
-        f"(<code>{esc(retriever.backend)}</code>, no API call, no cost) against "
-        f"<b>{len(retriever.metadata)}</b> section-level chunks of the playbook.</div>"
-        f'<div class="amp-step"><b>2 · Generation.</b> The top-{TOP_K} matching sections go to a model '
-        f"on <b>Nebius Token Factory</b> (<code>{esc(DEFAULT_MODEL)}</code>), told to answer "
-        f"<i>only</i> from those sections and to cite them.</div>"
+        f'<div class="amp-step"><b>1 · The whole playbook.</b> Your question goes to a model on '
+        f"<b>Nebius Token Factory</b> (<code>{esc(DEFAULT_MODEL)}</code>) with all "
+        f"<b>{len(PLAYBOOK)}</b> sections, told to answer <i>only</i> from them and to cite them.</div>"
+        f'<div class="amp-step"><b>2 · Checked citations.</b> Each citation is matched against the real '
+        f"sections, so you can open the ones it used. If there's no answer, a local word search shows "
+        f"the closest {TOP_K}.</div>"
         f'<div class="amp-step"><b>3 · Honest edges.</b> If the playbook doesn\'t cover your question, '
         f"it says so instead of improvising from general Agile knowledge.</div>",
         unsafe_allow_html=True,
@@ -288,7 +331,7 @@ welcome = not (st.session_state.history or pending or st.session_state.get("ask"
 
 
 def chat_box(where):
-    return where.chat_input("Ask a Scrum Master or Agile delivery question…", key="ask")
+    return where.chat_input("Ask a Scrum Master or Agile delivery question…", key="ask", max_chars=MAX_QUESTION_CHARS)
 
 
 typed = None if welcome else chat_box(st)
@@ -300,11 +343,11 @@ if welcome:
 <div class="amp-hero">
   <div class="amp-eyebrow">Scrum Master · Agile Delivery</div>
   <div class="amp-title">Ask My Playbook</div>
-  <div class="amp-sub">Bring a real team situation. An AI reads the matching parts of
+  <div class="amp-sub">Bring a real team situation. An AI reads
   <a href="{REPO_URL}" target="_blank" rel="noopener">what I've actually written</a> and answers from
-  those alone, showing you where each answer came from. If it isn't covered, it says so.</div>
+  that alone, showing you where each answer came from. If it isn't covered, it says so.</div>
   <div class="amp-badges">
-    <span class="amp-badge">📚 {len(retriever.metadata)} sections</span>
+    <span class="amp-badge">📚 {len(PLAYBOOK)} sections</span>
     <span class="amp-badge">🔎 Cited answers</span>
     <span class="amp-badge">🙅 No guessing</span>
   </div>
@@ -313,6 +356,11 @@ if welcome:
         unsafe_allow_html=True,
     )
     chat_box(st.container())  # its value is picked up through welcome on the next run
+    st.markdown(
+        '<div class="amp-note">Please leave out names and confidential details. Your question is sent to '
+        "an AI service, Nebius, to be answered. This app doesn't save it.</div>",
+        unsafe_allow_html=True,
+    )
     st.markdown('<div class="amp-section">Or pick somewhere to start</div>', unsafe_allow_html=True)
     chosen = st.pills(
         "Topic",
@@ -336,28 +384,36 @@ if welcome:
     )
     st.button(EDGE_QUESTION, key="edge", on_click=queue_question, args=(EDGE_QUESTION,))
 
-for turn in st.session_state.history:
-    with st.chat_message(turn["role"], avatar="📘" if turn["role"] == "assistant" else "🙂"):
-        if turn["role"] == "assistant":
+
+
+def show_question(turn_no: int, text: str) -> None:
+    with st.container(key=f"amp_turn_{turn_no}"), st.chat_message("user", avatar="🙂"):
+        st.markdown(text)
+
+
+for turn_no, turn in enumerate(st.session_state.history, 1):
+    if turn["role"] == "user":
+        show_question(turn_no, turn["content"])
+    else:
+        with st.chat_message("assistant", avatar="📘"):
             render_answer(turn)
-        else:
-            st.markdown(turn["content"])
 
 if question:
     st.session_state.history.append({"role": "user", "content": question})
-    with st.chat_message("user", avatar="🙂"):
-        st.markdown(question)
+    turn_no = len(st.session_state.history)
+    show_question(turn_no, question)
+    show_question_first(turn_no)
 
     with st.chat_message("assistant", avatar="📘"):
         progress = st.empty()
         with progress.container():
             chunks = retriever.search(question, top_k=TOP_K)
-            st.caption("Found: " + " · ".join(f"{c.doc_title} › {c.section_heading}" for c in chunks[:3]) + " …")
-            with st.spinner(f"Writing an answer from those {len(chunks)} sections…"):
+            with st.spinner(f"Reading the playbook's {len(PLAYBOOK)} sections and writing an answer…"):
                 turn = answer_turn(question, chunks)
         progress.empty()
         st.session_state.history.append(turn)
         render_answer(turn, fresh=True)
+    show_question_first(turn_no)
 
 history = st.session_state.history
 if history and history[-1]["role"] == "user":
@@ -371,7 +427,9 @@ elif history:
     asked = {t["content"] for t in history if t["role"] == "user"}
     used = last["cited"] or last["sources"]
     suggestions = follow_ups([c.source_path for c in used], asked, covered=last["status"] != "not_covered")
-    if suggestions:
+    # Don't offer "Keep exploring" after a safety answer, or when no answers are left.
+    safety_only = last["cited"] and all(SAFETY_PAGE in c.source_path for c in last["cited"])
+    if suggestions and last["status"] != "limited" and not safety_only:
         st.markdown('<div class="amp-section">Keep exploring</div>', unsafe_allow_html=True)
         for i, q in enumerate(suggestions):
             st.button(q, key=f"next_{len(history)}_{i}", on_click=queue_question, args=(q,))
