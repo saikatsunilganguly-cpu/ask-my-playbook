@@ -295,13 +295,13 @@ def show_question_first(turn_no: int) -> None:
 (() => {{
   let mine = true;
   const stop = () => {{ mine = false; }};
-  ["wheel", "touchstart", "keydown"].forEach(
+  ["wheel", "touchstart", "keydown", "pointerdown"].forEach(
     (e) => window.addEventListener(e, stop, {{once: true, passive: true}}));
   const go = () => {{
     const el = document.querySelector(".st-key-amp_turn_{turn_no}");
     if (mine && el) el.scrollIntoView({{block: "start"}});
   }};
-  [0, 150, 400, 800, 1300].forEach((ms) => setTimeout(go, ms));
+  [0, 150, 400, 800, 1300, 2000, 3000, 4500].forEach((ms) => setTimeout(go, ms));
 }})();
 </script>""",
         unsafe_allow_javascript=True,
