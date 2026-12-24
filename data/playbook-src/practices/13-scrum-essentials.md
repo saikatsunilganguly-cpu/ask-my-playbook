@@ -73,6 +73,8 @@ They sit close to my own [leadership principles](../frameworks/leadership-princi
 
 All useful, none required: user stories, story points, velocity, planning poker, the three Daily Scrum questions, Fist of Five, pre-mortems, dot voting, WIP limits and burndown charts.
 
+Whichever ones a team uses, I never use velocity, story points or flow numbers to rank people.
+
 ## My practice, not Scrum
 
 - [5-3-5](../frameworks/5-3-5-relationship-framework.md), my limit on how much I talk in a one-to-one.

@@ -4,8 +4,8 @@
 
 | Quadrant | Who | Approach |
 |---|---|---|
-| High power, high interest | Sponsors, product leadership | Manage closely: regular 1:1s, early warnings |
-| High power, low interest | Executives, Risk & Compliance heads | Keep satisfied: concise summaries, no surprises |
+| High power, high interest | Sponsors, product leadership; Risk & Compliance in regulated work | Manage closely: regular 1:1s, early warnings |
+| High power, low interest | Executives further from the work | Keep satisfied: concise summaries, no surprises |
 | Low power, high interest | Ops, support, end users | Keep informed: Sprint Reviews, demos |
 | Low power, low interest | Wider org | Monitor: newsletters, wiki |
 

@@ -15,7 +15,7 @@
 
 **Why it matters for hiring managers:** it shows how I run delivery (practices, templates, frameworks) and that I can ship and verify a working AI-assisted tool, with usage limits, tests and answers you can check against the source.
 
-**Stack:** Python · Streamlit · Nebius Token Factory (`zai-org/GLM-5.4`, EU endpoint) reading all 104 playbook sections · checked citations · local TF-IDF search as the fallback.
+**Stack:** Python · Streamlit · Nebius Token Factory (`zai-org/GLM-5.4`, EU endpoint) reading all 123 playbook sections · checked citations · local TF-IDF search as the fallback.
 
 A grounded chatbot over my own [Scrum-Master-Playbook](https://github.com/saikatsunilganguly-cpu/Scrum-Master-Playbook) — ask it a Scrum Master / Agile delivery question and it answers **only from what I've actually written**, citing the exact section, rather than blending in generic Agile advice from the internet.
 
@@ -28,7 +28,7 @@ A written playbook is static — useful once, then it sits in a repo. This turns
 ## How it works
 
 ```
-question + all 104 playbook sections
+question + all 123 playbook sections
    │
    ▼
 One Nebius Token Factory call      told to answer only from the playbook, cite the
@@ -80,7 +80,7 @@ rag/
   prompts.py            the "answer only from context" system prompt
   llm.py                Nebius Token Factory call (OpenAI-compatible API)
 scripts/build_index.py  rebuilds /index from data/playbook-src
-scripts/check_answers.py  asks the real model 21 plainly worded questions (costs money)
+scripts/check_answers.py  asks the real model 25 plainly worded questions (costs money)
 index/                  prebuilt index, committed — works out of the box
 app.py                  Streamlit UI: Ask, Guides and About pages
 ui/notebook.py          the notebook: cover, tabs, page, and the hand-off to the ink writer
@@ -123,7 +123,7 @@ python -m unittest discover -s tests
 
 The same command runs in GitHub Actions on every push to `main` and every pull request.
 
-Those tests use a fake model. To check real answers after changing the prompt, model or playbook, run `python scripts/check_answers.py` with your API key set. It makes 18 model calls.
+Those tests use a fake model. To check real answers after changing the prompt, model or playbook, run `python scripts/check_answers.py` with your API key set. It makes 25 model calls.
 
 ## Re-syncing the playbook content
 

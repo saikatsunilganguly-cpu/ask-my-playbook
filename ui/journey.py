@@ -94,7 +94,7 @@ PATHS: tuple[Path, ...] = (
     Path(
         "delivery",
         "Delivery & trust",
-        "Planning, reviews, escalation and earning a team's trust.",
+        "Planning, flow, value, blockers and earning a team's trust.",
         ("practices/", "templates/", "frameworks/"),  # everything not claimed above
         (
             Prompt("How do you run sprint planning?", "Sprint Planning >"),
@@ -102,6 +102,9 @@ PATHS: tuple[Path, ...] = (
             Prompt("What is your escalation path?", "Escalation path"),
             Prompt("How do you deliver bad news to stakeholders?", "Bad news rules"),
             Prompt("How do you build trust with a new team?", "My first 30 days"),
+            Prompt("What do you do when work gets stuck?", "When work gets stuck"),
+            Prompt("How do you know the work made a difference?", "Measuring Value >"),
+            Prompt("What do you do about a blocker the team can't fix?", "Blockers, Dependencies and Change >"),
         ),
     ),
 )

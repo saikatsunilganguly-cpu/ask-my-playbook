@@ -14,7 +14,7 @@ I encourage the people closest to the work to demonstrate it and explain the dec
 
 My role isn't to become the voice of the team. It's to create an environment where team members feel comfortable speaking, answering questions, and taking ownership of their contributions.
 
-I also make sure the Product Owner and relevant stakeholders are actively involved.
+I also make sure the Product Owner and relevant stakeholders are actively involved. Where possible, that includes people who actually use the product.
 
 ## Be transparent about what was and wasn't achieved
 

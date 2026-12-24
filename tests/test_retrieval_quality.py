@@ -34,6 +34,9 @@ CASES = [
     ("How do you handle conflict between two team members?", ["Conflict Resolution > My process"]),
     ("How do you use Fist of Five?", ["Facilitation principles"]),
     ("What is the 5-3-5 approach?", ["In one sentence"]),
+    ("How do you handle dependencies between teams?", ["Dependencies between teams"]),
+    ("What goes into a Definition of Done?", ["Definition of Done"]),
+    ("How do you forecast?", ["Forecast"]),
 ]
 
 

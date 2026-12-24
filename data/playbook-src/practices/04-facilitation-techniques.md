@@ -14,7 +14,7 @@ The 12 I use most, and what each is for.
 | **Round-robin** | Equal airtime | Everyone speaks once before anyone speaks twice |
 | **Decider protocol** | Fast decisions | Proposal, then yes / no / "I can live with it" |
 | **Pre-mortem** | Surfacing hidden risks | "It failed. Why?" |
-| **5 Whys** | Root cause | Ask why until the cause is within the team's control |
+| **5 Whys** | Root cause | Ask why until you reach something you can act on. If the cause sits outside the team, raise it as an [organisational blocker](17-blockers-dependencies-and-change.md) |
 | **Working agreement check** | Resetting behaviour | Revisit the agreement when friction rises |
 
 **How I use Fist of Five:** to check confidence, for example in the Sprint Goal. Everyone shows 0 to 5 fingers, and anything at 2 or below gets discussed.

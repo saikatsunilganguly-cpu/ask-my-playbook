@@ -20,7 +20,7 @@ My approach draws on the five-stage structure associated with Esther Derby and D
 
 **3. Generate insights.** Explore patterns and underlying causes. Ask what conditions created the problem rather than jumping immediately to a solution.
 
-**4. Decide what to do.** Select one or two meaningful improvements. Agree on ownership, the next step and how the team will recognise progress.
+**4. Decide what to do.** Select one or two meaningful improvements. Agree on ownership, the next step and how the team will recognise progress. Treat each one as a small experiment: what we expect to change, and when we'll check.
 
 **5. Close and follow through.** Summarise the decisions, recognise contributions and revisit previous improvements during the next Sprint. A retrospective isn't successful just because everyone had a chance to speak.
 

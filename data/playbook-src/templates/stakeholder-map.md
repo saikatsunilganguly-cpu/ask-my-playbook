@@ -5,7 +5,7 @@
 | Stakeholder (role) | Power | Interest | What they care about | Their pressure this quarter | Channel | Cadence | Owner |
 |---|---|---|---|---|---|---|---|
 | Business sponsor | High | High | Outcome, cost, date | Board commitments | 1:1 + Sprint Review | Bi-weekly | Scrum Master + PO |
-| Head of Risk & Compliance | High | Medium | Controls, audit evidence | Regulatory review | Written summary | Monthly | Scrum Master |
+| Head of Risk & Compliance | High | High | Controls, audit evidence | Regulatory review | Refinement when controls are affected + written summary | As needed + monthly | Scrum Master |
 | Operations lead | Medium | High | Process changes, training | Peak season volume | Sprint Review + demo | Bi-weekly | PO |
 | Enterprise architecture | Medium | Medium | Standards, integration | Platform consolidation | Design review | As needed | Tech lead |
 | Customer support | Low | High | Fewer contacts, clear changes | Ticket backlog | Release notes | Each release | PO |

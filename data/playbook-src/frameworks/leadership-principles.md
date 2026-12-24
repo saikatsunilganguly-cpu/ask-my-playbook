@@ -6,7 +6,7 @@ How I run Scrum events and facilitate Agile delivery: my approach to building tr
 
 I believe Scrum works best when people understand not only what they're doing, but why they're doing it.
 
-I don't see my role as running meetings, collecting updates or enforcing processes for the sake of compliance. I see it as helping people work better together, making obstacles visible, creating shared understanding, and giving teams the confidence to own their decisions.
+I don't see my role as running meetings, collecting updates or enforcing processes for their own sake. I see it as helping people work better together, making obstacles visible, creating shared understanding, and giving teams the confidence to own their decisions.
 
 I respect the Scrum framework, but I also believe good facilitation requires judgment. Different teams have different needs, and the practices we use should help them improve rather than become rituals.
 

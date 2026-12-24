@@ -39,6 +39,10 @@ How I run the Scrum events, and the principles behind them: **[My Leadership Pri
 | 11 | [Backlog Refinement](practices/11-backlog-refinement.md) | Shared understanding, smaller slices, story mapping |
 | 12 | [When It's Bigger Than Scrum](practices/12-when-its-bigger-than-scrum.md) | Safety, harassment and health: getting the right help |
 | 13 | [Scrum Essentials](practices/13-scrum-essentials.md) | What the Scrum Guide requires, and what's my own practice |
+| 14 | [Managing Flow](practices/14-managing-flow.md) | Where work waits, and helping the team finish it |
+| 15 | [Quality and the Definition of Done](practices/15-quality-and-done.md) | Making "done" mean the same thing to everyone |
+| 16 | [Measuring Value](practices/16-measuring-value.md) | Checking whether the work made a difference |
+| 17 | [Blockers, Dependencies and Change](practices/17-blockers-dependencies-and-change.md) | What the team can fix, and what needs the organisation |
 
 ## Templates
 

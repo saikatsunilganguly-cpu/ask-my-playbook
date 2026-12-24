@@ -17,6 +17,7 @@ flowchart TD
 - **Outcome, not output:** "Customers can update their payment method in self-service", not "Finish PAY-210 to 220".
 - **One sentence** a stakeholder understands.
 - **Allows trade-offs:** if something slips, the team knows what to protect.
+- **Moves the Product Goal forward:** the team can say how this Sprint gets the product closer to it.
 
 ## Capacity, honestly
 

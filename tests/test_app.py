@@ -39,11 +39,11 @@ def text_of(at):
 
 
 class TestArchitectureInvariants(unittest.TestCase):
-    def test_index_is_the_104_section_chunking_of_the_vendored_playbook(self):
+    def test_index_is_the_123_section_chunking_of_the_vendored_playbook(self):
         lines = (ROOT / "index" / "metadata.jsonl").read_text().splitlines()
         indexed = [json.loads(line) for line in lines]
         fresh = [c.as_dict() for c in chunk_repo(ROOT / "data" / "playbook-src")]
-        self.assertEqual(len(indexed), 104)
+        self.assertEqual(len(indexed), 123)
         self.assertEqual(indexed, fresh)
 
     def test_local_tfidf_and_the_same_model(self):

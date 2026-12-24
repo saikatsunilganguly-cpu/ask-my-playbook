@@ -16,6 +16,7 @@ GROUPS = (
     ("Run an event", ("05-", "06-", "09-", "10-", "11-")),
     ("Look after people", ("5-3-5-relationship", "01-", "02-", "03-", "07-", "12-")),
     ("Work with the group", ("04-", "08-", "leadership-principles")),
+    ("Deliver and improve", ("14-", "15-", "16-", "17-")),
     ("Scrum essentials", ("13-",)),
 )
 TEMPLATES = "Templates"
