@@ -118,3 +118,43 @@ class TestProvenance(unittest.TestCase):
             MockOpenAI.return_value.chat.completions.create.side_effect = RuntimeError("404")
             with self.assertRaises(RuntimeError):
                 llm.answer_with_meta("q", [self.chunk])
+
+
+class TestStreaming(unittest.TestCase):
+    def setUp(self):
+        os.environ["NEBIUS_API_KEY"] = "test-key"
+        self.chunk = RetrievedChunk("x#0", "practices/x.md", "X", "Y", "Z", 0.9)
+
+    def tearDown(self):
+        os.environ.pop("NEBIUS_API_KEY", None)
+
+    def run_with(self, events):
+        from rag import llm
+
+        stream = MagicMock()
+        stream.__iter__.return_value = iter(events)
+        seen = []
+        with patch("openai.OpenAI") as MockOpenAI:
+            create = MockOpenAI.return_value.chat.completions.create
+            create.return_value = stream
+            try:
+                answer = llm.answer_with_meta("q", [self.chunk], on_text=seen.append)
+            finally:
+                stream.close.assert_called_once()
+        self.assertEqual(create.call_count, 1)
+        self.assertTrue(create.call_args.kwargs["stream"])
+        return answer, seen
+
+    @staticmethod
+    def event(text, finish=None):
+        return MagicMock(model="served/model", choices=[MagicMock(delta=MagicMock(content=text), finish_reason=finish)])
+
+    def test_text_is_passed_on_as_it_arrives(self):
+        nothing = MagicMock(model="served/model", choices=[])
+        answer, seen = self.run_with([self.event(None), self.event("One "), nothing, self.event("two."), self.event(None, "stop")])
+        self.assertEqual(seen, ["One ", "One two."])
+        self.assertEqual((answer.text, answer.model, answer.truncated), ("One two.", "served/model", False))
+
+    def test_a_reply_that_just_stops_is_an_error_not_an_answer(self):
+        with self.assertRaises(ConnectionError):
+            self.run_with([self.event("One ")])

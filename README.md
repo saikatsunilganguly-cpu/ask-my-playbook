@@ -3,7 +3,7 @@
 > **Interview my Scrum Master playbook, live: [ask-my-playbook.streamlit.app](https://ask-my-playbook.streamlit.app)**
 > Ask a real delivery question and get an answer grounded in my own written practices, with the exact section cited. If the playbook doesn't cover it, it says so instead of guessing.
 
-![Ask My Playbook answering "How do you run a retrospective?" with cited sections and the model that served it](docs/demo.png)
+![Ask My Playbook as an open leather field notebook, part-way through writing an answer in ink onto the ruled page](docs/demo.webp)
 
 **Try asking:**
 - *How do you run a retrospective?*
@@ -54,7 +54,20 @@ answer + sections you can open     no answer? a local word search shows the clos
 - **First-person voice, written by AI.** Answers use the playbook's own "I"; the page says they are AI-written, and the assistant will say it is not Sai if asked.
 - **Privacy.** The page asks people to leave out names and confidential details, and says the question goes to Nebius. The app doesn't store questions or write them to its log.
 - **Safety first.** If someone may be in danger, the answer leads with getting help.
-- **A gentle reveal, not fake streaming.** The complete answer arrives, then appears paragraph by paragraph over about a second. The Animations toggle or your system's reduced-motion setting turns it off.
+- **Answers written in ink.** The reply streams from the model and is written onto the ruled page as it arrives. "Skip animation" shows everything received so far; the Animations toggle or your system's reduced-motion setting turns the effect off.
+- **Pages, not a chat log.** Each question gets its own page. Earlier ones are listed on the card in the cover pocket and reopen without another model call.
+
+## The notebook
+
+The look lives in three files: `ui/notebook.css` (leather, paper, type), `ui/notebook.py` (the layout) and `ui/ink.js` (the writing).
+
+- **Ruled lines are the grid.** Every height and gap on the page is a multiple of one line, so text sits on the rules at every size.
+- **How the ink works.** Fonts are outlines with no record of pen strokes, so true stroke-by-stroke handwriting isn't possible with live text. Each word is uncovered by a slanted edge moving left to right, goes down dark, then dries. The words are real text throughout, and nothing already written moves.
+- **Streaming through Streamlit.** Streamlit remounts a component whenever its data changes, which would restart the ink. So streamed text goes in a hidden element beside the component, which reads it from there.
+- **The source list is held back while an answer streams**, because citations are only shown once they've been checked against real sections.
+- **Light to load.** Three generated textures and four font files, about 170 KB in total, served from `/static`. Fonts: [La Belle Aurore](https://fonts.google.com/specimen/La+Belle+Aurore) and [Alegreya](https://fonts.google.com/specimen/Alegreya), both under the SIL Open Font License.
+
+Styling hooks are Streamlit's documented `st-key-*` classes where possible. The question box, topic list and sources also rely on Streamlit's own class names, which is why the version is pinned.
 
 ## Project layout
 
@@ -70,13 +83,17 @@ scripts/build_index.py  rebuilds /index from data/playbook-src
 scripts/check_answers.py  asks the real model 21 plainly worded questions (costs money)
 index/                  prebuilt index, committed — works out of the box
 app.py                  Streamlit UI: Ask, Guides and About pages
+ui/notebook.py          the notebook: cover, tabs, page, and the hand-off to the ink writer
+ui/notebook.css         leather, paper, type and small-screen layout
+ui/ink.js               writes answers onto the page as they stream in
+static/                 fonts and textures
 ui/journey.py           topic paths and follow-up questions (questions only, no answers)
 ui/guides.py            the guides as browsable pages, read from the same markdown
 ui/limits.py            question, visit and daily limits
 ui/answers.py           citation, refusal and formatting helpers
 cli.py                  terminal chat, no UI dependency
-tests/                  57 tests: chunking, retrieval, LLM call, suggestions, citations and the app itself (headless, model mocked)
-docs/demo.png           screenshot of the live app
+tests/                  63 tests: chunking, retrieval, LLM call, suggestions, citations and the app itself (headless, model mocked)
+docs/demo.webp           screenshot of the live app
 ```
 
 ## Run it locally

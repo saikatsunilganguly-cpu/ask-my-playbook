@@ -1,10 +1,38 @@
+[server]
+enableStaticServing = true  # fonts and textures in /static
+
 [theme]
-base = "dark"
-primaryColor = "#8B5CF6"
-backgroundColor = "#070B1A"
-secondaryBackgroundColor = "#0F1530"
-textColor = "#E2E8F0"
-font = "sans serif"
+base = "light"
+primaryColor = "#7A3D1C"
+backgroundColor = "#F3EAD4"
+secondaryBackgroundColor = "#E8DBBB"
+textColor = "#22303D"
+font = "Alegreya, Georgia, serif"
+baseRadius = "none"
+
+[[theme.fontFaces]]
+family = "Alegreya"
+url = "app/static/fonts/alegreya-400-normal.woff2"
+weight = "400"
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Alegreya"
+url = "app/static/fonts/alegreya-400-italic.woff2"
+weight = "400"
+style = "italic"
+
+[[theme.fontFaces]]
+family = "Alegreya"
+url = "app/static/fonts/alegreya-700-normal.woff2"
+weight = "700"
+style = "normal"
+
+[[theme.fontFaces]]
+family = "La Belle Aurore"
+url = "app/static/fonts/la-belle-aurore.woff2"
+weight = "400"
+style = "normal"
 
 [client]
 toolbarMode = "minimal"

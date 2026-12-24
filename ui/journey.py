@@ -31,7 +31,7 @@ class Path:
 PATHS: tuple[Path, ...] = (
     Path(
         "retros",
-        "🔁 Retrospectives",
+        "Retrospectives",
         "Where a good conversation either turns into change or doesn't.",
         ("practices/06-",),
         (
@@ -43,7 +43,7 @@ PATHS: tuple[Path, ...] = (
     ),
     Path(
         "conflict",
-        "⚡ Conflict",
+        "Conflict",
         "Some disagreement is healthy. The skill is telling which kind you've got.",
         ("practices/07-", "templates/difficult-conversation"),
         (
@@ -58,7 +58,7 @@ PATHS: tuple[Path, ...] = (
     ),
     Path(
         "facilitation",
-        "🗣️ Facilitation",
+        "Facilitation",
         "Getting more than the loudest two voices into the room.",
         ("practices/04-",),
         (
@@ -70,7 +70,7 @@ PATHS: tuple[Path, ...] = (
     ),
     Path(
         "agreements",
-        "🤝 Working agreements",
+        "Working agreements",
         "Rules the team writes, owns and is allowed to change.",
         ("templates/team-working-agreement",),
         (
@@ -81,7 +81,7 @@ PATHS: tuple[Path, ...] = (
     ),
     Path(
         "535",
-        "🎧 5-3-5",
+        "5-3-5",
         "My cap on how much I talk in a one-to-one.",
         ("frameworks/5-3-5", "templates/5-3-5"),
         (
@@ -93,7 +93,7 @@ PATHS: tuple[Path, ...] = (
     ),
     Path(
         "delivery",
-        "🚀 Delivery & trust",
+        "Delivery & trust",
         "Planning, reviews, escalation and earning a team's trust.",
         ("practices/", "templates/", "frameworks/"),  # everything not claimed above
         (

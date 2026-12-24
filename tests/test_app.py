@@ -16,6 +16,7 @@ from rag.retriever import DEFAULT_TOP_K, Retriever
 from ui.guides import grouped, guide_markdown, load_guides
 from ui.journey import EDGE_QUESTION, PATHS
 from ui.limits import MAX_PER_VISIT, MAX_QUESTION_CHARS, DailyLimit
+from ui.notebook import OWNER
 
 ROOT = Path(__file__).resolve().parent.parent
 RETRO = "How do you run a retrospective?"
@@ -25,7 +26,7 @@ def reply(text):
     return Answer(text=text, model=DEFAULT_MODEL, requested_model=DEFAULT_MODEL, host="example.test")
 
 
-def grounded(question, chunks):
+def grounded(question, chunks, on_text=None):
     return reply(f"Sai starts by checking in.\n\nThen data.\n\nSources:\n- {chunks[0].doc_title} > {chunks[0].section_heading}")
 
 
@@ -110,6 +111,32 @@ class TestApp(unittest.TestCase):
             at.button(key="retry").click().run()
         self.assertEqual(call.call_count, 2)
         self.assertEqual(len(at.session_state["history"]), 2)
+
+    def test_an_answer_cut_off_part_way_is_kept_and_marked_unfinished(self):
+        def drops(question, chunks, on_text):
+            on_text("I cap it at")
+            raise ConnectionError("gone")
+
+        with patch("rag.llm.answer_with_meta", side_effect=drops):
+            at = app().run()
+            at.chat_input[0].set_value(RETRO).run()
+        turn = at.session_state["history"][-1]
+        self.assertEqual((turn["content"], turn["status"], turn["cited"]), ("I cap it at", "error", []))
+        self.assertIn("interrupted", text_of(at))
+        self.assertEqual(at.button(key="retry").label, "Try again")
+
+    def test_earlier_pages_can_be_reopened_without_another_call(self):
+        with patch("rag.llm.answer_with_meta", side_effect=grounded) as call:
+            at = app().run()
+            at.chat_input[0].set_value(RETRO).run()
+            at.chat_input[0].set_value("And a review?").run()
+            at.button(key="page_1").click().run()
+            self.assertEqual(at.button(key="page_1_open").label, RETRO)
+            self.assertEqual(len(at.expander), 1)
+            at.button(key="page_2").click().run()
+            self.assertEqual(len(at.chat_input), 1)
+        self.assertFalse(at.exception)
+        self.assertEqual(call.call_count, 2)
 
     def test_cited_sections_only_no_list_of_everything_sent(self):
         with patch("rag.llm.answer_with_meta", side_effect=grounded):
@@ -196,9 +223,20 @@ class TestDailyLimit(unittest.TestCase):
 
 class TestAccessibility(unittest.TestCase):
     def test_reduced_motion_is_respected_and_nothing_loops(self):
-        css = (ROOT / "app.py").read_text()
+        css = (ROOT / "ui" / "notebook.css").read_text()
         self.assertIn("prefers-reduced-motion: reduce", css)
         self.assertIsNone(re.search(r"animation:[^;]*infinite", css))
+        self.assertIn("prefers-reduced-motion: reduce", (ROOT / "ui" / "ink.js").read_text())
+
+    def test_every_font_and_texture_named_is_there(self):
+        named = (ROOT / "ui" / "notebook.css").read_text() + (ROOT / ".streamlit" / "config.toml").read_text()
+        files = re.findall(r"app/static/([\w./-]+)", named)
+        self.assertTrue(files)
+        for name in files:
+            self.assertTrue((ROOT / "static" / name).is_file(), name)
+
+    def test_the_cover_carries_the_full_name(self):
+        self.assertEqual(OWNER, "Saikat Ganguly")
 
 
 if __name__ == "__main__":

@@ -60,35 +60,20 @@ def is_not_covered(body: str) -> bool:
     return _norm(body.lstrip(" *_>#\"")).startswith(NOT_COVERED_OPENING)
 
 
-def to_blocks(body: str) -> list[str]:
-    """Split into paragraph-sized blocks for the staggered reveal. Lists and
-    fenced code stay whole so markdown renders exactly as it would in one go."""
-    blocks: list[str] = []
-    current: list[str] = []
-    fenced = False
-    for line in body.splitlines():
-        if line.lstrip().startswith("```"):
-            fenced = not fenced
-        if not line.strip() and not fenced:
-            if current:
-                blocks.append("\n".join(current))
-                current = []
-            continue
-        current.append(line)
-    if current:
-        blocks.append("\n".join(current))
-
-    merged: list[str] = []
-    for block in blocks:
-        continues_list = merged and (
-            block.startswith(("  ", "\t"))
-            or (_LIST_ITEM.match(block) and _LIST_ITEM.match(merged[-1]))
-        )
-        if continues_list:
-            merged[-1] += "\n\n" + block
-        else:
-            merged.append(block)
-    return merged
+def visible_so_far(text: str) -> str:
+    """What can be shown of a reply that is still arriving. The source list at
+    the end is checked and shown separately, so it is held back, along with a
+    last line that might be about to become its heading."""
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        if _SOURCES_HEADER.match(line):
+            if all(not ln.strip() or _LIST_ITEM.match(ln) or ln is lines[-1] for ln in lines[i + 1 :]):
+                return "\n".join(lines[:i]).rstrip()
+    if lines and not text.endswith("\n"):
+        start = re.sub(r"[#*_\s]+", " ", lines[-1]).strip().casefold()
+        if any(h.startswith(start) for h in ("sources:", "sections drawn on:", "sections used:", "sections i drew on:")):
+            return "\n".join(lines[:-1]).rstrip()
+    return text
 
 
 def section_markdown(chunk, repo_url: str) -> str:

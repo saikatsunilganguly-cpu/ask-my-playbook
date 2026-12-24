@@ -1,7 +1,7 @@
 import unittest
 
 from rag.retriever import RetrievedChunk
-from ui.answers import is_not_covered, section_markdown, split_citations, to_blocks
+from ui.answers import is_not_covered, section_markdown, split_citations, visible_so_far
 
 RULES = RetrievedChunk("r#1", "practices/06-retrospectives.md", "Retrospectives", "My retro rules", "## My retro rules", 0.3)
 SAFE = RetrievedChunk("r#2", "practices/06-retrospectives.md", "Retrospectives", "Blameless learning", "x", 0.2)
@@ -41,15 +41,23 @@ class TestNotCovered(unittest.TestCase):
         self.assertFalse(is_not_covered("Sai does X. The sections I pulled up don't say more."))
 
 
+class TestStreaming(unittest.TestCase):
+    ANSWER = "I cap it at two.\n\nSources of delay come up too.\n\nSources:\n- Retrospectives > My retro rules"
+
+    def test_the_source_list_never_shows_while_an_answer_arrives(self):
+        for n in range(1, len(self.ANSWER) + 1):
+            shown = visible_so_far(self.ANSWER[:n])
+            self.assertNotIn("Sources:", shown)
+            self.assertNotIn("My retro rules", shown)
+            self.assertTrue(self.ANSWER.startswith(shown))
+
+    def test_what_is_shown_only_grows_and_ends_as_the_final_text(self):
+        steps = [visible_so_far(self.ANSWER[:n]) for n in range(1, len(self.ANSWER) + 1)]
+        self.assertTrue(all(len(a.rstrip()) <= len(b) for a, b in zip(steps, steps[1:])))
+        self.assertEqual(steps[-1], split_citations(self.ANSWER, CHUNKS)[0])
+
+
 class TestFormatting(unittest.TestCase):
-    def test_paragraphs_split_but_lists_and_code_stay_whole(self):
-        body = "Intro.\n\n1. One\n\n2. Two\n\n```\na\n\nb\n```\n\nEnd."
-        self.assertEqual(to_blocks(body), ["Intro.", "1. One\n\n2. Two", "```\na\n\nb\n```", "End."])
-
-    def test_no_words_are_lost(self):
-        body = "One two.\n\n- three\n- four\n\nfive"
-        self.assertEqual("\n\n".join(to_blocks(body)).split(), body.split())
-
     def test_section_markdown_demotes_headings_and_fixes_links(self):
         chunk = RetrievedChunk(
             "x", "practices/07-conflict-resolution.md", "Conflict", "My process",

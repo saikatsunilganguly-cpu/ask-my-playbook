@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import logging
 import os
+from collections.abc import Callable
 from dataclasses import dataclass
 from urllib.parse import urlparse
 
@@ -79,9 +80,13 @@ def answer_with_meta(
     chunks: list[RetrievedChunk],
     model: str | None = None,
     temperature: float = 0.2,
+    on_text: Callable[[str], None] | None = None,
 ) -> Answer:
     """Same call as answer_question, but also returns which model and host
-    actually served it (taken from the API response) and logs that."""
+    actually served it (taken from the API response) and logs that.
+
+    With `on_text`, the reply is streamed: `on_text` gets the whole text so far
+    each time more arrives. It is still one call, with the same prompt."""
     model = model or DEFAULT_MODEL
     client = _client()
     excerpts = [
@@ -93,7 +98,7 @@ def answer_with_meta(
         }
         for c in chunks
     ]
-    response = client.chat.completions.create(
+    request = dict(
         model=model,
         temperature=temperature,
         max_tokens=MAX_ANSWER_TOKENS,
@@ -102,14 +107,39 @@ def answer_with_meta(
             {"role": "user", "content": build_user_prompt(question, excerpts)},
         ],
     )
-    served = getattr(response, "model", None)
+    if on_text is None:
+        response = client.chat.completions.create(**request)
+        served = getattr(response, "model", None)
+        text = response.choices[0].message.content
+        finish = response.choices[0].finish_reason
+    else:
+        text, served, finish = _stream(client, request, on_text)
     served = served if isinstance(served, str) and served else "(not reported by API)"
     host = urlparse(NEBIUS_BASE_URL).netloc
     log.info("REPLY requested_model=%s served_model=%s host=%s", model, served, host)
     return Answer(
-        text=response.choices[0].message.content,
+        text=text,
         model=served,
         requested_model=model,
         host=host,
-        truncated=response.choices[0].finish_reason == "length",
+        truncated=finish == "length",
     )
+
+
+def _stream(client, request: dict, on_text: Callable[[str], None]) -> tuple[str, str | None, str]:
+    text, served, finish = "", None, None
+    stream = client.chat.completions.create(stream=True, **request)
+    try:
+        for event in stream:
+            served = served or getattr(event, "model", None)
+            for choice in event.choices[:1]:
+                finish = choice.finish_reason or finish
+                # Any reasoning the model does first arrives in another field and isn't shown.
+                if choice.delta and choice.delta.content:
+                    text += choice.delta.content
+                    on_text(text)
+    finally:
+        stream.close()  # also when the visitor moves on, so the model stops writing
+    if finish is None:
+        raise ConnectionError("the reply stopped before it was finished")
+    return text, served, finish
