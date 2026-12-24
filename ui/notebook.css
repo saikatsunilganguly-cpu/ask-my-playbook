@@ -19,8 +19,15 @@
     #24382b url(app/static/textures/wall.webp);
 }
 .stApp, .stApp * {overflow-anchor: none;} /* or the browser nudges the page while ink is added below */
-.stApp header {background: transparent;}
+/* Streamlit's hosting lays an invisible 60px bar over the page. Let presses through it, and
+   where it holds buttons (Share, GitHub) give them a strip of their own, clear of the tabs. */
+.stApp header {background: transparent; pointer-events: none;}
+.stApp header :is(button, a) {pointer-events: auto;}
+.stApp:has(.stToolbarActions button) header {background: #1a271f;}
+.stApp:has(.stToolbarActions button) header * {color: #efe6cd !important;}
 .stMainBlockContainer {max-width: 1190px; padding: 52px 30px 40px;}
+
+.stApp:has(.stToolbarActions button) .stMainBlockContainer {padding-top: 92px;}
 
 /* ---------- leather ---------- */
 .st-key-book {display: grid; grid-template-columns: var(--cover-w) minmax(0,1fr); filter: drop-shadow(16px 26px 26px rgba(0,0,0,.42));}
@@ -237,6 +244,8 @@
 /* ---------- one page on small screens ---------- */
 @media (max-width: 1000px) {
   .stMainBlockContainer {padding: 20px 12px 30px;}
+  .stApp:has(.stToolbarActions button) .stMainBlockContainer {padding-top: 76px;}
+  .stApp:has(.stToolbarActions button) .st-key-page {scroll-margin-top: 108px;}
   .st-key-book {display: block;}
   .st-key-cover {transform: none; height: auto; min-height: 0; padding: 16px 28px 24px; border-radius: 15px 15px 0 0; background: linear-gradient(rgba(255,214,160,.14), transparent 50%, rgba(0,0,0,.55)), var(--leather) 0 0/350px #6b4125;}
   .nb-owner {font-size: 36px; line-height: 38px;} .nb-role {margin-top: 0; font-size: 16px; line-height: 22px;}
