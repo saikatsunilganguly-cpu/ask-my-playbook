@@ -16,7 +16,7 @@ from rag.retriever import DEFAULT_TOP_K, Retriever
 from ui.guides import grouped, guide_markdown, load_guides
 from ui.journey import EDGE_QUESTION, PATHS
 from ui.limits import MAX_PER_VISIT, MAX_QUESTION_CHARS, DailyLimit
-from ui.notebook import OWNER
+from ui.notebook import OWNER, ROLES
 
 ROOT = Path(__file__).resolve().parent.parent
 RETRO = "How do you run a retrospective?"
@@ -237,6 +237,7 @@ class TestAccessibility(unittest.TestCase):
 
     def test_the_cover_carries_the_full_name(self):
         self.assertEqual(OWNER, "Saikat Ganguly")
+        self.assertEqual(ROLES, ("Scrum Master", "Agile Delivery Manager"))
 
 
 if __name__ == "__main__":

@@ -14,6 +14,7 @@ import streamlit as st
 
 HERE = Path(__file__).resolve().parent
 OWNER = "Saikat Ganguly"
+ROLES = ("Scrum Master", "Agile Delivery Manager")
 
 _ink = st.components.v2.component(
     "playbook_ink",
@@ -55,7 +56,7 @@ def notebook(tabs):
         with st.container(key="cover", gap=None):
             st.html(
                 f'<p class="nb-owner">{html.escape(OWNER)}</p>'
-                '<p class="nb-role">Scrum Master<br>Agile Delivery</p>'
+                f'<p class="nb-role">{"".join(f"<span>{html.escape(r)}</span> " for r in ROLES)}</p>'
             )
         with st.container(key="back", gap=None):
             with st.container(key="tabs", gap=None):

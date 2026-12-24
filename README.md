@@ -65,7 +65,7 @@ The look lives in three files: `ui/notebook.css` (leather, paper, type), `ui/not
 - **How the ink works.** Fonts are outlines with no record of pen strokes, so true stroke-by-stroke handwriting isn't possible with live text. Each word is uncovered by a slanted edge moving left to right, goes down dark, then dries. The words are real text throughout, and nothing already written moves.
 - **Streaming through Streamlit.** Streamlit remounts a component whenever its data changes, which would restart the ink. So streamed text goes in a hidden element beside the component, which reads it from there.
 - **The source list is held back while an answer streams**, because citations are only shown once they've been checked against real sections.
-- **Light to load.** Three generated textures and four font files, about 170 KB in total, served from `/static`. Fonts: [La Belle Aurore](https://fonts.google.com/specimen/La+Belle+Aurore) and [Alegreya](https://fonts.google.com/specimen/Alegreya), both under the SIL Open Font License.
+- **Light to load.** Three generated textures and five font files, about 220 KB in total, served from `/static`. Fonts: [La Belle Aurore](https://fonts.google.com/specimen/La+Belle+Aurore), [Alegreya](https://fonts.google.com/specimen/Alegreya) and [Caveat](https://fonts.google.com/specimen/Caveat) for the name on the cover, all under the SIL Open Font License.
 
 Styling hooks are Streamlit's documented `st-key-*` classes where possible. The question box, topic list and sources also rely on Streamlit's own class names, which is why the version is pinned.
 
