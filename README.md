@@ -45,7 +45,7 @@ answer + sections you can open     no answer? a local word search shows the clos
 
 **The local search is still here** (`rag/retriever.py`, character n-gram TF-IDF). It is free, and it shows the closest sections when there is no cited answer or the model can't be reached.
 
-**Usage limits** (`ui/limits.py`): 600 characters a question, 25 questions a visit and 300 a day, plus a cap on answer length. Change them with `MAX_QUESTIONS_PER_VISIT` and `MAX_QUESTIONS_PER_DAY`. The daily count restarts with the app and a visitor can reload the page, so set a spending limit on the Nebius account too.
+**Usage limits** (`ui/limits.py`): 600 characters a question, 25 questions a visit and 100 a day, plus a cap on answer length. Change them with `MAX_QUESTIONS_PER_VISIT` and `MAX_QUESTIONS_PER_DAY`. The daily count restarts with the app and a visitor can reload the page, so set a spending limit on the Nebius account too.
 
 ## The visitor experience
 

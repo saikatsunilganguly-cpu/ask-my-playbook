@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 
 MAX_QUESTION_CHARS = 600
 MAX_PER_VISIT = int(os.environ.get("MAX_QUESTIONS_PER_VISIT", "25"))
-MAX_PER_DAY = int(os.environ.get("MAX_QUESTIONS_PER_DAY", "300"))
+MAX_PER_DAY = int(os.environ.get("MAX_QUESTIONS_PER_DAY", "100"))
 
 
 class DailyLimit:
