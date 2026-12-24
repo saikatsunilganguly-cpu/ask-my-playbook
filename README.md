@@ -156,8 +156,8 @@ The demo runs on [Streamlit Community Cloud](https://streamlit.io/cloud), deploy
 
 - **Not a general Agile chatbot.** It only knows what is in the playbook. For something the playbook doesn't cover it should say so, and that refusal is the point.
 - **It can still miss something.** The model reads the whole playbook, but "not covered" is its judgement, not a guarantee.
-- **No token streaming.** Citation and refusal checks need the whole answer, so the app shows what it found while the model writes.
-- **Tiny evaluation.** Real answers are checked on 18 hand-written questions, which test whether it answers and cites a sensible file, not whether every sentence is right. Treat it as a regression guard, not a claim.
+- **Sources arrive last.** The answer streams as the model writes, but citations and refusals can only be checked once it is complete.
+- **Tiny evaluation.** Real answers are checked on 25 hand-written questions, which test whether it answers and cites a sensible file, not whether every sentence is right. Treat it as a regression guard, not a claim.
 - **Generation is a hosted LLM.** The prompt forbids outside knowledge, but a model can still paraphrase loosely; the cited sections are there so you can check.
 - **Free hosting sleeps** when idle, so the first request after a quiet period is slow.
 

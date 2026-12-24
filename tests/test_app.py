@@ -204,8 +204,8 @@ class TestGuides(unittest.TestCase):
                 if target.startswith("/guides"):
                     self.assertIn(target.split("=")[1], self.guides)
 
-    def test_interview_answers_never_reach_the_model_or_the_guides(self):
-        self.assertTrue((self.root / "interview").is_dir())
+    def test_interview_answers_are_not_in_the_app(self):
+        self.assertFalse((self.root / "interview").exists())
         self.assertFalse([m for m in Retriever().metadata if "interview" in m["source_path"]])
         self.assertFalse([g for g in self.guides.values() if "interview" in g.source_path])
 
