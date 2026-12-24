@@ -25,6 +25,7 @@
 .stApp header :is(button, a) {pointer-events: auto;}
 .stApp:has(.stToolbarActions button) header {background: #1a271f;}
 .stApp:has(.stToolbarActions button) header * {color: #efe6cd !important;}
+.stApp:has(.stToolbarActions button) header [data-testid="stToolbarActionButtonIcon"] {filter: brightness(0) invert(.92);} /* the icons are pictures, so colour alone misses them */
 .stMainBlockContainer {max-width: 1190px; padding: 52px 30px 40px;}
 
 .stApp:has(.stToolbarActions button) .stMainBlockContainer {padding-top: 92px;}
